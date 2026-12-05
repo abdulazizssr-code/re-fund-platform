@@ -81,6 +81,13 @@ body{font-family:'Manrope',system-ui,-apple-system,sans-serif;background:var(--s
 .signup-fields{display:none}.signup-fields.show{display:block}
 .login-footer{margin-top:32px;padding-top:20px;border-top:1px solid rgba(27,28,25,.06);font-size:.82rem;color:var(--on-surface-vl);text-align:center}
 .login-footer a{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:none}
+/* ═══ PUBLIC MODE (build 2026-12-05b) ═══ */
+.login-btn.login-btn-alt{background:transparent;color:var(--primary);border:1.5px solid var(--primary);margin-top:0}
+body.pub #btnProjHist,body.pub #btnAcct,body.pub .baseline-bar,body.pub .sk-ai,body:not(.pub) .pub-only{display:none!important}
+#shareOverlay.study-mode #shareProjHead,#shareOverlay.study-mode #shareProjList,#shareOverlay.study-mode .share-toggle-row,#shareOverlay.study-mode #btnGenLink,#shareOverlay.study-mode #btnStopLive{display:none!important}
+.disc-box p{font-size:.9rem;line-height:1.6;margin:0 0 10px}
+.footer .disc{display:block;margin-top:4px;font-size:.74rem;opacity:.85}
+/* ═══ END PUBLIC MODE CSS ═══ */
 /* RTL login */
 [dir=rtl] .login-field{text-align:right}
 [dir=rtl] .login-field label{font-family:'Cairo','Noto Kufi Arabic',system-ui,sans-serif}
@@ -1103,8 +1110,8 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
       <div class="login-success" id="loginSuccess">Account created! You can now sign in.</div>
       <div class="login-toggle" id="authToggle" data-no-i18n>Access is by invitation only — ask your administrator for an account.</div>
       <div class="login-footer">
-        <a id="guestLink" onclick="enterGuestMode()">Continue as Guest</a>
-        <div style="font-size:.76rem;color:var(--on-surface-vl);margin-top:6px" id="guestHint">Explore the platform — projects won't be saved</div>
+        <button class="login-btn login-btn-alt" id="guestLink" onclick="enterGuestMode()">Start a free feasibility study</button>
+        <div style="font-size:.76rem;color:var(--on-surface-vl);margin-top:8px" id="guestHint">No sign-in needed. Your studies stay in this browser.</div>
       </div>
     </div>
   </div>
@@ -1167,14 +1174,14 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
     <button class="btn-dl" id="btnDL" onclick="dlExcel()">Excel</button>
     <button class="btn-dl" id="btnPDF" onclick="dlPDF()">PDF</button>
     <button class="btn-dl" id="btnAcct" onclick="openAcctSettings()" title="Account Settings" style="font-size:.85rem"><i class="ic" data-ico="settings"></i> Account</button>
-    <button class="btn-logout" onclick="doLogout()">Logout</button>
+    <button class="btn-logout" id="btnLogout" onclick="doLogout()">Logout</button>
   </div>
 </div>
 <div class="shared-banner" id="sharedBanner" style="display:none">
   <div class="sb-info"><span class="sb-badge" id="sharedBadge">SHARED VIEW</span><span id="sharedMsg">You are viewing shared projects</span></div>
   <button class="sb-close" id="sharedExitBtn" onclick="exitSharedView()">Exit Shared View</button>
 </div>
-<div class="project-bar" id="projectBar"><label id="projLbl">Project:</label><select id="projSelect" data-no-i18n onchange="loadProject()"></select><button class="proj-save" id="btnProjSave" onclick="saveProject()"><i class="ic" data-ico="save"></i> Save</button><button class="proj-new" id="btnProjNew" onclick="newProject()"><i class="ic" data-ico="plus"></i> New</button><button class="proj-del" id="btnProjDel" onclick="deleteProject()"><i class="ic" data-ico="trash"></i> Delete</button><button class="proj-new" id="btnProjHist" onclick="showVersions()" title="Saved versions" aria-label="Saved versions"><i class="ic" data-ico="history"></i></button><button class="proj-share" id="btnProjShare" onclick="openShareModal()"><i class="ic" data-ico="link"></i> Share</button><button class="btn-calc" id="btnCalcTop" onclick="calculate()">Calculate</button><button class="btn-calc" id="btnReforecast" onclick="toggleReforecast()" style="background:#0d6efd;display:none"><i class="ic" data-ico="refresh"></i> Reforecast</button></div>
+<div class="project-bar" id="projectBar"><label id="projLbl">Project:</label><select id="projSelect" data-no-i18n onchange="loadProject()"></select><button class="proj-save" id="btnProjSave" onclick="saveProject()"><i class="ic" data-ico="save"></i> Save</button><button class="proj-new" id="btnProjNew" onclick="newProject()"><i class="ic" data-ico="plus"></i> New</button><button class="proj-del" id="btnProjDel" onclick="deleteProject()"><i class="ic" data-ico="trash"></i> Delete</button><button class="proj-new" id="btnProjHist" onclick="showVersions()" title="Saved versions" aria-label="Saved versions"><i class="ic" data-ico="history"></i></button><button class="proj-new pub-only" id="btnStudyDl" onclick="studyDownload()"><i class="ic" data-ico="download"></i> Download</button><button class="proj-new pub-only" id="btnStudyOpen" onclick="document.getElementById('studyFile').click()"><i class="ic" data-ico="upload"></i> Open</button><input type="file" id="studyFile" accept=".mizan,application/json" style="display:none" onchange="studyOpenFile(this)"><button class="proj-share" id="btnProjShare" onclick="openShareModal()"><i class="ic" data-ico="link"></i> Share</button><button class="btn-calc" id="btnCalcTop" onclick="calculate()">Calculate</button><button class="btn-calc" id="btnReforecast" onclick="toggleReforecast()" style="background:#0d6efd;display:none"><i class="ic" data-ico="refresh"></i> Reforecast</button></div>
 <nav class="tabs" id="tabNav"></nav>
 <main class="main">
   <div class="pnl act" id="p-assumptions"></div>
@@ -1196,7 +1203,7 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
   <div id="reforecastPanel" style="display:none"></div>
 </main>
 <div class="ops-drawer" id="opsDrawer"><div class="ops-drawer-head"><span class="ops-drawer-ttl"><span class="ops-drawer-ic"><i class="ic" data-ico="card"></i></span><span class="ops-drawer-name">Payments</span></span><button class="act-btn act-btn-add" onclick="closePaymentsDrawer()">Done</button></div><div class="ops-drawer-body"></div></div>
-<div class="footer">Built for <span>Real Estate Fund Managers</span> in the Kingdom of Saudi Arabia &middot; All calculations are estimates for planning purposes only <span class="build" data-no-i18n title="build">· build</span></div>
+<div class="footer">Built for <span>Real Estate Fund Managers</span> in the Kingdom of Saudi Arabia &middot; All calculations are estimates for planning purposes only <span class="build" data-no-i18n title="build">· build</span><span class="disc" id="discFoot" data-no-i18n></span></div>
 </div><!-- end appMain -->
 
 <script>
@@ -1250,8 +1257,9 @@ function enterGuestMode(){
   const badge=document.getElementById('userBadge');
   if(badge) badge.innerHTML=ico('user')+' '+(lang==='ar'?'زائر':'Guest');
   const acctBtn=document.getElementById('btnAcct'); if(acctBtn) acctBtn.style.display='none';
-  const sel=document.getElementById('projSelect');
-  if(sel) sel.innerHTML='<option value="">-- '+(lang==='ar'?'مشروع غير محفوظ':'Unsaved Project')+' --</option>';
+  _guestProjList();
+  buildTabs(); updateProjectBar();
+  showDisclaimer();
 }
 
 function toggleAuthMode(){
@@ -1524,7 +1532,7 @@ async function _upsertProject(name,snap){
   const {data,error}=await q.select('id').single(); if(error) throw error; return data.id;
 }
 async function saveProject(){
-  if(isGuest){alert(lang==='ar'?'وضع الزائر: المشاريع لا تُحفظ. يرجى إنشاء حساب للحفظ.':'Guest mode: projects are not saved. Please create an account to save.');return;}
+  if(isGuest) return guestSaveStudy();
   if(!sb||!currentUid){alert(lang==='ar'?'لم تسجّل الدخول':'Not signed in');return;}
   const sel=document.getElementById('projSelect');
   if(_isSharedProj(currentProjectId)){ return saveSharedLive(); }
@@ -1581,6 +1589,7 @@ async function saveSharedToMyProjects(){
 }
 async function loadProject(){
   const id=document.getElementById('projSelect').value;
+  if(isGuest){ if(id&&id.startsWith('local:')){const st=_studies()[id.slice(6)]; if(st) _openStudy(st);} return; }
   if(!id){currentProjectId=null;liveReadOnly=false;watchProject(null);buildForm();return;}
   if(!sb||!currentUid) return;
   try{
@@ -1616,7 +1625,7 @@ function newProject(){currentProjectId=null;liveReadOnly=false;try{watchProject(
 async function docsPurgeProject(uid,id){if(!sb||!uid||!id)return;try{const {data}=await sb.storage.from('docs').list(`${uid}/${id}`,{limit:1000});if(data&&data.length){const {error}=await sb.storage.from('docs').remove(data.map(f=>`${uid}/${id}/${f.name}`));if(error)throw error;}}catch(e){console.warn('docs purge:',e.message||e);}}
 async function docsRemove(paths){if(!sb)return;const ps=(paths||[]).filter(Boolean);if(!ps.length)return;try{const {error}=await sb.storage.from('docs').remove(ps);if(error)throw error;}catch(e){console.warn('docs remove:',e.message||e);}}
 async function deleteProject(){
-  if(isGuest){alert(lang==='ar'?'وضع الزائر: لا توجد مشاريع محفوظة للحذف.':'Guest mode: no saved projects to delete.');return;}
+  if(isGuest) return guestDeleteStudy();
   const sel=document.getElementById('projSelect'); const id=sel.value;
   if(!id){alert(lang==='ar'?'لم يتم اختيار مشروع':'No project selected');return;}
   const name=projNames[id]||'';
@@ -1735,6 +1744,8 @@ async function getProjects(){
 }
 
 async function openShareModal(){
+  if(isPublic()) return openStudyShare();
+  document.getElementById('shareOverlay').classList.remove('study-mode');
   const _t=TX[lang];
   document.getElementById('shareTitle').textContent=_t.shareTitle;
   document.getElementById('shareDesc').textContent=_t.shareDesc;
@@ -1987,6 +1998,14 @@ async function checkSharedLink(){
       return false;
     }
   }
+  // Public study link: #study=<compressed study> (build 2026-12-05b) — the study travels after '#', never to a server
+  if(hash.startsWith('#study=')){
+    try{
+      const p=JSON.parse(decompressStr(hash.substring(7))||'null');
+      if(!p||p.mizan!==1||!p.fund||typeof p.fund!=='object'||!Array.isArray(p.projects)) throw new Error('Not a Mizan study link');
+      return openStudyLink(p);
+    }catch(e){ console.error('Failed to open study link:',e); return false; }
+  }
   // Legacy hash-based share: #share=encodedData
   if(hash.startsWith('#share=')){
     try{
@@ -2043,6 +2062,124 @@ function exitSharedView(){
     loadProjectList();
   }
 }
+
+
+// ═══ PUBLIC MODE (build 2026-12-05b) ═══
+// Anyone not signed in (a guest, or someone opening a study link) works in the PUBLIC feasibility workspace:
+// no Operations (monitoring stays private), no Lock as baseline, no Sketch AI, no Supabase reads or writes.
+// Studies stay in this browser (localStorage) or in a downloaded .mizan file. A study link carries the study after '#'
+// (browsers never send that part to a server), opens read-only on the Summary and can be copied into the visitor's browser.
+// Signed-in users see no change. The engine is untouched: a study re-runs calculate() exactly as typed.
+// Configurable parameters (one place, with defaults):
+const APP_CFG={
+  study_store_key:'mizan_studies_v1',   // localStorage key holding the visitor's studies {name: study}
+  disclaimer_version:1,                 // raise to show the first-visit notice again after the text changes
+  disclaimer_short:{en:'Estimates for planning only. Not investment advice.',ar:'تقديرات لأغراض التخطيط فقط، وليست نصيحة استثمارية.'},
+  disclaimer:{
+    en:['Mizan is an educational and analytical tool for real-estate feasibility studies. It is not investment, financial, legal, tax or zakat advice, and nothing in it is an offer or recommendation.',
+        'Every figure is computed from the inputs you enter. Check the inputs and the results before relying on them; you are responsible for your inputs and your decisions. The tool is provided as is, without warranty.',
+        'Your studies are kept only in this browser, or in files you download. A share link carries the study inside the link itself; nothing is stored on a server.'],
+    ar:['ميزان أداة تعليمية وتحليلية لدراسات الجدوى العقارية. ليست نصيحة استثمارية أو مالية أو قانونية أو ضريبية أو زكوية، ولا يُعدّ أي شيء فيها عرضاً أو توصية.',
+        'كل رقم يُحسب من المدخلات التي تُدخلها. راجع المدخلات والنتائج قبل الاعتماد عليها؛ أنت المسؤول عن مدخلاتك وقراراتك. تُقدَّم الأداة كما هي دون أي ضمان.',
+        'تُحفظ دراساتك في هذا المتصفح فقط، أو في ملفات تنزّلها بنفسك. رابط المشاركة يحمل الدراسة داخل الرابط نفسه؛ ولا يُخزَّن شيء على أي خادم.']
+  }
+};
+function isPublic(){return !currentUid;}
+function applyPublicMode(){
+  const pub=isPublic(); document.body.classList.toggle('pub',pub);
+  if(pub&&workspace!=='feasibility') workspace='feasibility';
+}
+function showDisclaimer(force){
+  try{ if(!force&&localStorage.getItem('mizan_disc')===String(APP_CFG.disclaimer_version)) return; }catch(e){}
+  if(document.getElementById('discOverlay')) return;
+  const ar=lang==='ar', d=APP_CFG.disclaimer[ar?'ar':'en'];
+  const o=document.createElement('div'); o.className='share-overlay open'; o.id='discOverlay';
+  o.innerHTML=`<div class="share-box disc-box" dir="${ar?'rtl':'ltr'}" style="width:520px"><h2>${ar?'قبل أن تبدأ':'Before you start'}</h2>${d.map(x=>'<p>'+escH(x)+'</p>').join('')}<div class="share-btns"><button class="btn-gen-link" id="discOk">${ar?'فهمت':'I understand'}</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#discOk').onclick=()=>{try{localStorage.setItem('mizan_disc',String(APP_CFG.disclaimer_version));}catch(e){} o.remove();};
+}
+// ── studies in this browser ──
+function _studies(){try{const s=JSON.parse(localStorage.getItem(APP_CFG.study_store_key)||'{}');return (s&&typeof s==='object'&&!Array.isArray(s))?s:{};}catch(e){return {};}}
+function _putStudies(s){try{localStorage.setItem(APP_CFG.study_store_key,JSON.stringify(s));return true;}catch(e){alert(lang==='ar'?'تعذّر الحفظ في المتصفح (المساحة ممتلئة؟). نزّل الدراسة كملف بدلاً من ذلك.':'Could not save in this browser (storage full?). Download the study as a file instead.');return false;}}
+function _studyNow(){return {mizan:1,build:BUILD,savedAt:new Date().toISOString(),fund:JSON.parse(JSON.stringify(D)),projects:JSON.parse(JSON.stringify(projects)),activeProjectIdx};}
+function _openStudy(st){
+  loadProjectData({D:applyDefaults(st.fund,defaultD),projects:st.projects,activeProjectIdx:st.activeProjectIdx||0});
+  R=null; buildTabs(); buildForm(); calculate();
+}
+function _guestProjList(selName){
+  const sel=document.getElementById('projSelect'); if(!sel) return;
+  const names=Object.keys(_studies()).sort();
+  sel.innerHTML='<option value="">-- '+(lang==='ar'?'دراسة جديدة غير محفوظة':'New unsaved study')+' --</option>'+
+    (names.length?'<optgroup label="'+(lang==='ar'?'دراساتي في هذا المتصفح':'My studies in this browser')+'">'+names.map(n=>'<option value="local:'+escH(n)+'">'+escH(n)+'</option>').join('')+'</optgroup>':'');
+  if(selName) sel.value='local:'+selName;
+}
+function guestSaveStudy(){
+  const sel=document.getElementById('projSelect'), cur=(sel&&sel.value.startsWith('local:'))?sel.value.slice(6):'';
+  const nm=prompt(lang==='ar'?'احفظ الدراسة في هذا المتصفح باسم:':'Save this study in this browser as:',cur||D.fund_name||'Study'); if(nm==null) return;
+  const name=String(nm).replace(/[<>]/g,'').trim().slice(0,80); if(!name||isUnsafeKey(name)) return;
+  const s=_studies();
+  if(s[name]&&name!==cur&&!confirm(lang==='ar'?'توجد دراسة بالاسم "'+name+'". استبدالها؟':'A study named "'+name+'" exists. Replace it?')) return;
+  s[name]=_studyNow(); if(_putStudies(s)) _guestProjList(name);
+}
+function guestDeleteStudy(){
+  const sel=document.getElementById('projSelect'); const v=sel&&sel.value;
+  if(!v||!v.startsWith('local:')){alert(lang==='ar'?'اختر دراسة محفوظة أولاً':'Select a saved study first');return;}
+  const name=v.slice(6); if(!confirm(lang==='ar'?'حذف "'+name+'" من هذا المتصفح؟':'Delete "'+name+'" from this browser?')) return;
+  const s=_studies(); delete s[name]; if(_putStudies(s)) _guestProjList();
+}
+function studyDownload(){
+  const st=_studyNow(), nm=String(D.fund_name||'study').replace(/[\\/:*?"<>|]+/g,'_').trim()||'study';
+  const url=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=url; a.download=nm+'.mizan'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function studyOpenFile(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  if(f.size>2e6){alert(lang==='ar'?'الملف كبير جداً':'File too large');return;}
+  const r=new FileReader();
+  r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st||st.mizan!==1||!st.fund||typeof st.fund!=='object'||!Array.isArray(st.projects)) throw new Error('bad');
+      _openStudy(st); const sel=document.getElementById('projSelect'); if(sel) sel.value=''; }
+    catch(e){ alert(lang==='ar'?'هذا ليس ملف دراسة ميزان صالحاً.':'This is not a valid Mizan study file.'); } };
+  r.readAsText(f);
+}
+// ── read-only study link ──
+function studyLink(){
+  const payload={mizan:1,v:3,fund:stripDefaults(D,defaultD),projects:JSON.parse(JSON.stringify(projects)),activeProjectIdx};
+  return location.origin+location.pathname+'#study='+compressStr(JSON.stringify(payload));
+}
+function openStudyShare(){
+  const ar=lang==='ar', ov=document.getElementById('shareOverlay'); ov.classList.add('study-mode');
+  document.getElementById('shareTitle').textContent=ar?'مشاركة نسخة للقراءة فقط':'Share a read-only copy';
+  document.getElementById('shareDesc').textContent=ar?'يحمل الرابط هذه الدراسة بعد علامة #، ولا يُخزَّن على أي خادم. يراها المستلم للقراءة فقط ويمكنه نسخها إلى متصفحه.':'The link carries this study after the # sign and is not stored on any server. The recipient sees it read-only and can copy it into their own browser.';
+  const la=document.getElementById('shareLinkArea'); la.textContent=studyLink(); la.style.display='block';
+  const cb=document.getElementById('btnCopyLink'); cb.textContent=TX[lang].shareCopyLink||'Copy Link'; cb.style.display='';
+  ov.querySelector('.btn-share-close:last-child').textContent=TX[lang].shareClose||'Close';
+  ov.classList.add('open');
+}
+function _studyBanner(){
+  const ar=lang==='ar', el=id=>document.getElementById(id);
+  el('sharedBadge').textContent=ar?'صُنع بميزان':'Made with Mizan';
+  el('sharedMsg').textContent=ar?'دراسة مشتركة عبر رابط — للقراءة فقط':'Study shared by link — read-only';
+  const b=el('sharedExitBtn'); b.textContent=ar?'انسخ هذه الدراسة':'Copy this study'; b.onclick=copyStudyToMine;
+}
+function openStudyLink(p){
+  isSharedView=true; sharedReadOnly=true; window.__studyLink=p;
+  loadProjectData({D:applyDefaults(p.fund,defaultD),projects:p.projects,activeProjectIdx:p.activeProjectIdx||0});
+  document.getElementById('sharedBanner').style.display=''; _studyBanner();
+  ['btnProjNew','btnProjDel','btnProjShare','btnProjSave','btnStudyOpen'].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display='none';});
+  const sel=document.getElementById('projSelect'); if(sel) sel.innerHTML='<option value="">'+escH(D.fund_name||'Study')+'</option>';
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('appMain').style.display='';
+  return true;
+}
+function copyStudyToMine(){
+  window.__studyLink=null; isSharedView=false; sharedReadOnly=false;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  document.getElementById('sharedBanner').style.display='none';
+  const b=document.getElementById('sharedExitBtn'); if(b) b.onclick=exitSharedView;
+  ['btnProjNew','btnProjDel','btnProjShare','btnProjSave','btnStudyOpen'].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display='';});
+  enterGuestMode(); buildForm(); calculate(); guestSaveStudy();
+}
+// ═══ END PUBLIC MODE ═══
 
 // =============================================
 // STATE
@@ -2337,17 +2474,18 @@ const OPS_HIDDEN_TABS=['forecast','actuals']; // reachable from the control room
 let workspace='feasibility';
 const RESULT_TABS=['dashboard','cashflow','debt','sensitivity','summary','sketch','statements'];
 function buildTabs(){
+  applyPublicMode();
   const t=TX[lang],nav=document.getElementById('tabNav');
   const keys=WORKSPACES[workspace];
   const cur=document.querySelector('.pnl.act'); const curKey=cur?cur.id.slice(2):null;
   const active=keys.includes(curKey)?curKey:keys[0];
-  const sw='<div class="ws-switch">'+['feasibility','operations'].map(w=>`<button class="${w===workspace?'act':''}" onclick="setWorkspace('${w}')">${t.ws[w]}</button>`).join('')+'</div>';
+  const sw=isPublic()?'':'<div class="ws-switch">'+['feasibility','operations'].map(w=>`<button class="${w===workspace?'act':''}" onclick="setWorkspace('${w}')">${t.ws[w]}</button>`).join('')+'</div>';
   nav.innerHTML=sw+keys.filter(k=>workspace!=='operations'||!OPS_HIDDEN_TABS.includes(k)).map(k=>{const i=tabKeys.indexOf(k);return `<button class="tab${k===active?' act':''}" data-tab="${k}" onclick="showTab('${k}')"${RESULT_TABS.includes(k)&&!R?' disabled':''}><span class="tab-icon">${ico(tabIcons[i])}</span>${t.tabs[i]}</button>`;}).join('');
   const rb=document.getElementById('btnReforecast'); if(rb) rb.style.display='none'; // superseded by the live control room
   if(curKey!==active) showTab(active);
 }
 function setWorkspace(w){
-  if(!WORKSPACES[w]) return; workspace=w;
+  if(!WORKSPACES[w]) return; if(isPublic()&&w!=='feasibility') return; workspace=w;
   if(w==='feasibility'&&reforecastMode){reforecastMode=false;R2=null;if(R){renderCashFlow();renderDebt();renderSummary();}}
   buildTabs();
   if(document.getElementById('p-statements').classList.contains('act')) showTab('statements'); // same tab in both workspaces: re-render the sub-view + stamp for the new workspace
@@ -2368,6 +2506,7 @@ let _silentCalc=false;
 function showTab(k){
   if(_silentCalc) return;
   if(STMT_VIEWS.includes(k)){stmtView=k;try{localStorage.stmtView=k;}catch(e){}k='statements';} // STATEMENTS: old keys resolve to the tab + sub-view
+  if(isPublic()&&!WORKSPACES.feasibility.includes(k)) return; // PUBLIC MODE: monitoring stays private
   if(!WORKSPACES[workspace].includes(k)){workspace=WORKSPACES.operations.includes(k)?'operations':'feasibility';buildTabs();}
   document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('act'));
   document.getElementById('p-'+k).classList.add('act');
@@ -4192,7 +4331,7 @@ function renderSummary(){
   h+=`</div></div>`;
 
   // Footer
-  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 1/2</span></div></div>`;
+  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 1/2</span></div></div>`;
 
   // ═══ PAGE 2: CASH FLOW & SALES ═══
   h+=`<div class="es-page" dir="${isAr?'rtl':'ltr'}" style="font-family:${fontF}">`;
@@ -4255,7 +4394,7 @@ function renderSummary(){
     <div class="es-chart-donut"><div class="es-sec"><div class="es-sec-title">${L('Capital Structure','هيكل رأس المال')}</div></div><canvas id="esDonutChart"></canvas></div>
   </div>`;
 
-  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 2/2</span></div></div>`;
+  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 2/2</span></div></div>`;
 
   p.innerHTML=h;fitSummary();
 
@@ -5573,7 +5712,7 @@ function _rfNorm(){const d=defaultRF();for(const k in d) if(reforecastSettings[k
 // shifts schedules, adds one-off items or overrides assumptions, and only while it is running.
 // ═══════════════════════════════════════════════════════════════════════════════════════
 var _SKETCH=null; // set only while a sketch runs
-const BUILD='2026-11-24b';
+const BUILD='2026-12-05b';
 (function(){const e=document.querySelector('.footer .build');if(e)e.textContent='· build '+BUILD;})(); // footer label always shows BUILD
 const SK_LINES=[['equity','Equity injection (cash)','ضخ رأس المال (نقد)'],['land','Land price','سعر الأرض'],['brokerage','Brokerage','السعي'],['rett','RETT','ضريبة التصرفات'],['fund_setup','Fund setup','تأسيس الصندوق'],['spv','SPV setup','تأسيس الشركة'],['fin_advisor','Financial advisor','المستشار المالي'],['arr_fee','Arrangement fee','رسوم الترتيب'],['bank_mgmt','Bank management fee','رسوم إدارة البنك'],['custody','Custody','الحفظ'],['auditor','Auditor','المحاسب القانوني'],['sharia','Sharia committee','الهيئة الشرعية'],['engineering','Engineering consultant','الاستشاري الهندسي'],['board','Board compensation','مكافآت المجلس'],['base_con','Base construction','تكاليف البناء'],['dev_fee','Developer fee','رسوم التطوير'],['contingency','Contingency','احتياطي الطوارئ'],['design','Design fee','رسوم التصميم'],['supervision','Supervision fee','رسوم الإشراف'],['licensing','Licensing fee','رسوم الترخيص'],['insurance','Insurance','التأمين'],['marketing','Marketing','التسويق'],['revenue','Sales revenue','إيرادات المبيعات']];
 const SK_SCHED={base_con:'schBaseCon',dev_fee:'schDevFee',contingency:'schContingency',design:'schDesign',supervision:'schSupervision',licensing:'schLicensing',insurance:'schInsurance',marketing:'schMarketing',revenue:'salesSchedule'};
@@ -5693,7 +5832,7 @@ function skRun(){const sk=skCur();if(!sk)return;const ta=document.getElementById
 function skUseExample(i){const sk=skCur();if(!sk)return;const e=SK_EXAMPLES[i];sk.script=(sk.script&&sk.script.trim()?sk.script.trim()+'\n\n':'')+e.script;if(!sk.text)sk.text=e.text;skRes=null;renderSketch();}
 // AI: the idea → rules, through the Supabase Edge Function 'sketch-ai' (holds the API key; never called from here with a key)
 function skAiUrl(){try{const u=localStorage.getItem('sketchAiUrl');if(u)return u;}catch(e){}return (typeof SUPABASE_URL!=='undefined'&&SUPABASE_URL)?SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/sketch-ai':'';}
-async function skAi(){const sk=skCur();if(!sk)return;const ar=lang==='ar';const ta=document.querySelector('#p-sketch textarea.ops-mini');if(ta&&!ta.id)sk.text=ta.value;const idea=(sk.text||'').trim();if(!idea){alert(ar?'اكتب الفكرة أولاً في مربع الوصف.':'Describe the idea in the text box first.');return;}
+async function skAi(){if(isPublic()){alert(lang==='ar'?'المساعد الذكي متاح للحسابات المسجلة فقط.':'The AI assistant is available to signed-in accounts only.');return;}const sk=skCur();if(!sk)return;const ar=lang==='ar';const ta=document.querySelector('#p-sketch textarea.ops-mini');if(ta&&!ta.id)sk.text=ta.value;const idea=(sk.text||'').trim();if(!idea){alert(ar?'اكتب الفكرة أولاً في مربع الوصف.':'Describe the idea in the text box first.');return;}
   const url=skAiUrl();if(!url){alert(ar?'لم يُضبط عنوان خدمة الذكاء الاصطناعي.':'The AI service URL is not configured.');return;}
   let token='';try{const {data}=await sb.auth.getSession();token=data&&data.session?data.session.access_token:'';}catch(e){}
   if(!token){alert(ar?'سجّل الدخول أولاً — خدمة الذكاء الاصطناعي تعمل للمستخدمين المسجّلين فقط.':'Sign in first — the AI service only answers signed-in users.');return;}
@@ -5731,7 +5870,7 @@ function renderSketch(){const pnl=document.getElementById('p-sketch');if(!pnl)re
     h+=`<div class="ops-card" style="margin-bottom:14px"><h3><input class="ops-mini" style="width:260px;font-weight:700" value="${escH(sk.name)}" onchange="skSet('name',this.value);renderSketch()"><span>${ar?'تُحفظ مع المشروع':'saved with the project'}</span></h3>
       <textarea class="ops-mini" style="width:100%;min-height:54px;margin:6px 0" placeholder="${ar?'صف الفكرة بكلماتك (للتوثيق الآن؛ الترجمة الآلية إلى تعديلات تأتي مع خدمة الخادم)':'Describe the idea in your own words (kept as a note for now; automatic translation into adjustments comes with the server function)'}" onchange="skSet('text',this.value)">${escH(sk.text||'')}</textarea>
       <details class="cx-details" style="margin:6px 0 10px"${sk.script?' open':''}><summary>${ar?'المختبر — قواعد مكتوبة (الذكاء الاصطناعي يكتبها، وأنت تراجعها)':'Lab — scripted rules (the AI writes them, you review them)'}${sk.script?' <span class="ops-pill good">'+(ar?'نشط':'active')+'</span>':''}</summary>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="act-btn act-btn-add" onclick="skAi()">${ico('sparkle')} ${ar?'ترجم الفكرة أعلاه إلى قواعد':'Turn the idea above into rules'}</button>${SK_EXAMPLES.map((e,i)=>`<button class="act-btn" onclick="skUseExample(${i})">${escH(e.name)}</button>`).join('')}${sk.script?`<button class="act-btn" onclick="skSet('script','');skRes=null;renderSketch()">${ar?'مسح':'clear'}</button>`:''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="act-btn act-btn-add" onclick="skAi()" class="sk-ai act-btn act-btn-add">${ico('sparkle')} ${ar?'ترجم الفكرة أعلاه إلى قواعد':'Turn the idea above into rules'}</button>${SK_EXAMPLES.map((e,i)=>`<button class="act-btn" onclick="skUseExample(${i})">${escH(e.name)}</button>`).join('')}${sk.script?`<button class="act-btn" onclick="skSet('script','');skRes=null;renderSketch()">${ar?'مسح':'clear'}</button>`:''}</div>
         <textarea id="skScript" class="ops-mini" style="width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;direction:ltr" spellcheck="false" placeholder="rules.funding = (q, s) => ({ debt: s.shortfall, equity: 0 });" onchange="skSet('script',this.value);skRes=null">${escH(sk.script||'')}</textarea>
         ${sk.aiNote?`<div class="ops-card" style="margin:8px 0;background:#fbf6e9"><b>${ar?'ما فهمه الذكاء الاصطناعي:':'What the AI understood:'}</b> ${escH(sk.aiNote)}${sk.aiCannot&&sk.aiCannot.length?`<br><b class="cx-var bad"><span>${ar?'لا يمكن التعبير عنه:':'Cannot be expressed:'}</span></b> ${escH(sk.aiCannot.join('; '))}`:''}</div>`:''}
         <pre class="ops-muted" style="white-space:pre-wrap;font-size:.72rem;margin:6px 0 0;direction:ltr">${escH(SK_LAB_DOC)}</pre></details>
@@ -5781,15 +5920,36 @@ function applyBaselineLock(){
 }
 
 // Returns (IRR, multiple, ROI) for a result object, same conventions as calcWith (all distributions dated at fund end)
+// ═══ INVESTOR IRR (A1, build 2026-12-05a) — the one rule for feasibility (calcWith) and monitoring (_rfReturns) ═══
+// Contributions (cash equity + in-kind) are dated at the START of their quarter, except the final quarter's, which stay at
+// the fund end as before A1; each quarter's distribution is dated at the END of its quarter, the final one at the fund end
+// (start + fund_period_months). Year fraction = days/365 (Excel XIRR). _irrDates → {sd, start[] (contributions), end[]
+// (distributions)}; _investorIRR → annual IRR, 0 when the flows have no sign change or no root is found.
+function _irrDates(A,nq){
+  const sd=new Date(A.start_date||'2026-01-01'), fm=Number(A.fund_period_months)||nq*3;
+  const at=m=>{const d=new Date(sd);d.setMonth(d.getMonth()+m);return d;};
+  const start=Array.from({length:nq},(_,i)=>at(i===nq-1?fm:i*3)), end=Array.from({length:nq},(_,i)=>at(i===nq-1?fm:(i+1)*3));
+  return {sd,start,end};
+}
+function _investorIRR(A,nq,qContrib,qDist){
+  const D_=_irrDates(A,nq), yf=d=>(d-D_.sd)/86400000/365, cf=[], t=[];
+  for(let i=0;i<nq;i++){const c=Number((qContrib||[])[i])||0, v=Number((qDist||[])[i])||0;
+    if(c){cf.push(-c);t.push(yf(D_.start[i]));} if(v){cf.push(v);t.push(yf(D_.end[i]));}}
+  if(!(cf.some(v=>v>0)&&cf.some(v=>v<0))) return 0;
+  const npv=r=>{let s=0;for(let k=0;k<cf.length;k++)s+=cf[k]/Math.pow(1+r,t[k]);return s;};
+  const brackets=[[-0.99,1],[-0.99,10],[-0.99,100]]; let lo=null,hi=null;
+  for(const [a,b] of brackets){const na=npv(a),nb=npv(b);if(isFinite(na)&&isFinite(nb)&&na*nb<=0){lo=a;hi=b;break;}}
+  if(lo===null) return 0;
+  let nlo=npv(lo); for(let k=0;k<300&&hi-lo>1e-12;k++){const m=(lo+hi)/2,nm=npv(m);if(nm===0){lo=hi=m;break;}if(nlo*nm<0)hi=m;else{lo=m;nlo=nm;}}
+  const irr=(lo+hi)/2; return isFinite(irr)?Math.max(-0.99,Math.min(9.99,irr)):0;
+}
+// ═══ END INVESTOR IRR ═══
 function _rfReturns(RX){
   const A=RX.A, nq=RX.nq, gpCash=Number(A.gp_commit_cash)||0;
   const totalDiv=RX.qDividends.reduce((a,b)=>a+b,0), totalIK=(RX.qIKTotal||[]).reduce((a,b)=>a+b,0), totalUH=(Number(A.equity)||0)+gpCash+totalIK;
   RX.totalDiv=totalDiv; RX.eqMult=totalUH?totalDiv/totalUH:0; RX.roiUH=totalUH?(totalDiv-totalUH)/totalUH:0;
-  const cf=Array(nq).fill(0); for(let i=0;i<nq;i++) cf[i]=-(((RX.qEquity||[])[i]||0)+((RX.qIKTotal||[])[i]||0)); cf[nq-1]+=totalDiv;
-  const sd=new Date(A.start_date||'2026-01-01'); const t=Array.from({length:nq},(_,i)=>{const d=new Date(sd);d.setMonth(d.getMonth()+(i===nq-1?Number(A.fund_period_months)||nq*3:i*3));return (d-sd)/86400000/365;});
-  const npv=r=>cf.reduce((s,v,i)=>s+v/Math.pow(1+r,t[i]),0);
-  let lo=-0.99,hi=10,irr=0; if(cf.some(v=>v>0)&&cf.some(v=>v<0)&&npv(lo)*npv(hi)<0){for(let k=0;k<200;k++){const m=(lo+hi)/2;if(npv(lo)*npv(m)<=0)hi=m;else lo=m;if(hi-lo<1e-9)break;}irr=(lo+hi)/2;}
-  RX.irr=isFinite(irr)?irr:0; RX.peakDebt=Math.max(0,...(RX.qLoanClose||[0])); RX.totalInterest=(RX.qInterest||[]).reduce((a,b)=>a+b,0);
+  const contrib=Array.from({length:nq},(_,i)=>((RX.qEquity||[])[i]||0)+((RX.qIKTotal||[])[i]||0));
+  RX.irr=_investorIRR(A,nq,contrib,RX.qDividends); RX.peakDebt=Math.max(0,...(RX.qLoanClose||[0])); RX.totalInterest=(RX.qInterest||[]).reduce((a,b)=>a+b,0);
   return RX;
 }
 
@@ -7512,10 +7672,7 @@ function dlExcel(){
   // XIRR dates
   const sd=new Date(A.start_date||'2026-01-01');
   function dateSerial(dt){const ep=new Date(1899,11,30);return Math.round((dt-ep)/86400000);}
-  const qDates=[];
-  for(let i=0;i<nq;i++){const d=new Date(sd);d.setMonth(d.getMonth()+i*3);qDates.push(d);}
-  const fundEnd=new Date(sd);fundEnd.setMonth(fundEnd.getMonth()+A.fund_period_months);
-  qDates[nq-1]=fundEnd;
+  const _xd=_irrDates(A,nq); // same dates as the platform IRR (_investorIRR, A1)
 
   const delayQ=Math.floor(A.vat_refund_months/3);
   const sheets=[];
@@ -8224,7 +8381,7 @@ function dlExcel(){
   const rCost={};
 
   rows.push('<row>'+title('FUND PERFORMANCE SUMMARY')+'</row>');
-  rows.push('<row/>');
+  rows.push('<row>'+tx(APP_CFG.disclaimer_short.en+' Every figure is computed from the inputs on the Assumptions sheet.',S.note)+'</row>'); // disclaimer (build 2026-12-05b), replaces the blank row so no row moves
 
   rows.push('<row>'+secHdr('KEY ASSUMPTIONS & PROJECT INFO')+'</row>');
   rows.push('<row>'+lbl('Fund Name',false)+blueTx(A.fund_name||'')+'</row>');
@@ -8330,24 +8487,24 @@ function dlExcel(){
       "Assumptions!B11+'Construction Cost'!"+tc+"10+'Fund Expenses'!"+tc+"18+'Debt Schedule'!"+tc+"5+'Fund Expenses'!"+tc+"13)",
     true)+'</row>');
 
+  // XIRR flows laid out as the platform computes them (A1): Q1…Qn contributions at quarter start, then Q1…Qn distributions at quarter end (final one at fund end)
+  rows.push('<row>'+tx('XIRR flows: columns 1–'+nq+' = contributions (quarter start; last quarter at fund end), columns '+(nq+1)+'–'+(2*nq)+' = distributions (quarter end; last at fund end)',S.note)+'</row>');
   rXirrDates=rn();
   {let c=lbl('XIRR Dates',false);
-   for(let i=0;i<nq;i++) c+=blueDate(dateSerial(qDates[i]));
+   for(let i=0;i<nq;i++) c+=blueDate(dateSerial(_xd.start[i]));
+   for(let i=0;i<nq;i++) c+=blueDate(dateSerial(_xd.end[i]));
    rows.push('<row>'+c+'</row>');}
 
   rXirrCF=rn();
   {let c=lbl('Investor Cash Flows',true);
-   const _invCF=Array(nq).fill(0);
-   _invCF[0]=-(R.A.equity+(R.gpCash||0))-R.qIKTotal[0];
-   for(let i=1;i<nq;i++) _invCF[i]=-R.qIKTotal[i];
-   // Add dividends (including interim) to each quarter
-   for(let i=0;i<nq;i++) _invCF[i]+=R.qDividends[i];
-   for(let i=0;i<nq;i++) c+=vc(_invCF[i],S.bkNA);
+   const _eq=R.qEquity||[];
+   for(let i=0;i<nq;i++) c+=vc(-((_eq[i]||0)+(R.qIKTotal[i]||0)),S.bkNA);
+   for(let i=0;i<nq;i++) c+=vc(R.qDividends[i]||0,S.bkNA);
    rows.push('<row>'+c+'</row>');}
 
   rows.push('<row/>');
   rXirr=rn();
-  rows.push('<row>'+lbl('XIRR (Annual)',false)+blackPct('XIRR(B'+rXirrCF+':'+lc+rXirrCF+',B'+rXirrDates+':'+lc+rXirrDates+')')+'</row>');
+  rows.push('<row>'+lbl('XIRR (Annual)',false)+blackPct('XIRR(B'+rXirrCF+':'+cl(2*nq-1)+rXirrCF+',B'+rXirrDates+':'+cl(2*nq-1)+rXirrDates+')')+'</row>');
   rAnnIrr=rn();
   rows.push('<row>'+lbl('Annual IRR',true)+blackPct('B'+rXirr,true)+'</row>');
   rows.push('<row/>');
@@ -9180,101 +9337,14 @@ function calcWith(overrides){
     if(i===nq-1) cf+=qDividends[i];
     return cf;
   });
-  const invCF=Array(nq).fill(0);
-  invCF[0]=-(A.equity+gpCash)-qIKTotal[0];
-  for(let i=1;i<nq;i++) invCF[i]=-qIKTotal[i];
-  invCF[nq-1]+=totalDiv;
-
-  // XIRR: date-based IRR using actual calendar dates
-  // Q1 = start_date, each Q = +3 months, last CF at start_date + fund_period_months
-  const sd=new Date(A.start_date||'2026-01-01');
-  const qDates=[];
-  for(let i=0;i<nq;i++){
-    const d=new Date(sd);
-    d.setMonth(d.getMonth()+i*3);
-    qDates.push(d);
-  }
-  // Last cash flow at fund end (start + fund_period_months), not Q8 start
-  const fundEnd=new Date(sd);
-  fundEnd.setMonth(fundEnd.getMonth()+A.fund_period_months);
-  qDates[nq-1]=fundEnd;
-  // Year fractions from start date
-  const msPerDay=86400000;
-  const tFrac=qDates.map(d=>(d-sd)/msPerDay/365.0);
-
-  // Robust XIRR: Newton-Raphson with clamping + bisection fallback
-  function xirrNPV(rate){
-    let npv=0;
-    for(let i=0;i<nq;i++){
-      const t=tFrac[i];
-      if(1+rate<=0) return NaN;
-      const disc=Math.pow(1+rate,t);
-      if(!isFinite(disc)||disc===0) return NaN;
-      npv+=invCF[i]/disc;
-    }
-    return npv;
-  }
-  // Edge case: if all cash flows are zero or same sign, IRR is undefined
-  let hasPos=false,hasNeg=false;
-  for(let i=0;i<nq;i++){if(invCF[i]>0)hasPos=true;if(invCF[i]<0)hasNeg=true;}
-  let irrAnn=0;
-  if(!hasPos||!hasNeg){
-    irrAnn=0; // no sign change = no IRR
-  } else {
-    // Newton-Raphson with upper/lower clamping
-    irrAnn=0.12;
-    let converged=false;
-    for(let it=0;it<300;it++){
-      let npv=0,dnpv=0;
-      for(let i=0;i<nq;i++){
-        const t=tFrac[i];
-        if(1+irrAnn<=0){irrAnn=0.01;break;}
-        const disc=Math.pow(1+irrAnn,t);
-        if(!isFinite(disc)||disc===0) break;
-        npv+=invCF[i]/disc;
-        if(t>0) dnpv+=-t*invCF[i]/Math.pow(1+irrAnn,t+1);
-      }
-      if(Math.abs(dnpv)<1e-12) break;
-      const step=npv/dnpv;
-      irrAnn-=step;
-      if(!isFinite(irrAnn)){irrAnn=-1;break;}
-      // Clamp to reasonable range
-      if(irrAnn<-0.99) irrAnn=-0.99;
-      if(irrAnn>10.0) irrAnn=10.0; // cap at 1000%
-      if(Math.abs(step)<1e-10){converged=true;break;}
-    }
-    // Bisection fallback if Newton didn't converge or result looks suspicious
-    if(!converged||!isFinite(irrAnn)||irrAnn>=10.0||irrAnn<=-0.99){
-      // Try multiple brackets to find sign change
-      let lo=-0.5,hi=5.0,bracketed=false;
-      const brackets=[[-0.5,5],[-0.5,10],[-0.5,50],[-0.5,100]];
-      for(const [bLo,bHi] of brackets){
-        const nLo=xirrNPV(bLo),nHi=xirrNPV(bHi);
-        if(isFinite(nLo)&&isFinite(nHi)&&nLo*nHi<0){lo=bLo;hi=bHi;bracketed=true;break;}
-      }
-      if(bracketed){
-        for(let it=0;it<200;it++){
-          const mid=(lo+hi)/2;
-          const nMid=xirrNPV(mid);
-          if(!isFinite(nMid)||Math.abs(nMid)<1e-8){irrAnn=mid;break;}
-          if(nMid*xirrNPV(lo)<0) hi=mid; else lo=mid;
-          if(hi-lo<1e-10){irrAnn=(lo+hi)/2;break;}
-        }
-        irrAnn=(lo+hi)/2;
-      } else {
-        irrAnn=0; // cannot bracket — return 0
-      }
-    }
-  }
-  if(!isFinite(irrAnn)) irrAnn=0;
-  // Final clamp: cap display to ±999%
-  if(irrAnn>9.99) irrAnn=9.99;
-  if(irrAnn<-0.99) irrAnn=-0.99;
+  // IRR: one shared rule with the forecast (_investorIRR, A1): contributions per quarter (qEquity + in-kind) at quarter start,
+  // each quarter's distribution at its quarter end, the final one at the fund end.
+  const irrAnn=_investorIRR(A,nq,qEquity.map((v,i)=>v+qIKTotal[i]),qDividends);
 
   const avgDSCR=qDSCR.reduce((a,b)=>a+b,0)/nq;
 
   // Final safety: ensure IRR is always a bounded number
-  const safeIRR=isFinite(irrAnn)?Math.max(-0.99,Math.min(9.99,irrAnn)):0;
+  const safeIRR=irrAnn;
   return {irr:safeIRR,eqMult,netProfit:grossProfit,roiUH,totalDiv,totalCost,tRev,grossProfit,profitMargin:totalCost?grossProfit/totalCost:0,avgDSCR,
     qNetOp,qNetInv,qNetFin,qCashClose,labels:Array.from({length:nq},(_,i)=>'Q'+(i+1)),nq};
 }
@@ -9657,8 +9727,8 @@ function toggleLang(){
   document.querySelector('.btn-lang').textContent=TX[lang].langB;
   themeLabel();
   const rl=document.getElementById('rememberLabel');if(rl) rl.textContent=lang==='ar'?'تذكرني':'Remember me';
-  const gl=document.getElementById('guestLink');if(gl) gl.textContent=lang==='ar'?'المتابعة كزائر':'Continue as Guest';
-  const gh=document.getElementById('guestHint');if(gh) gh.textContent=lang==='ar'?'استكشف المنصة — لن يتم حفظ المشاريع':'Explore the platform — projects won\'t be saved';
+  const gl=document.getElementById('guestLink');if(gl) gl.textContent=lang==='ar'?'ابدأ دراسة جدوى مجانية':'Start a free feasibility study';
+  const gh=document.getElementById('guestHint');if(gh) gh.textContent=lang==='ar'?'دون تسجيل دخول. دراساتك تبقى في هذا المتصفح.':'No sign-in needed. Your studies stay in this browser.';
   const fl=document.getElementById('forgotLink');if(fl) fl.textContent=lang==='ar'?'نسيت كلمة المرور؟':'Forgot Password?';
   // Update login form labels
   if(authMode==='login'){
@@ -9671,7 +9741,7 @@ function toggleLang(){
   if(document.getElementById('p-actuals')) buildActualsTab();
   if(R){renderDashboard();renderCashFlow();renderDebt();renderSensitivity();renderSummary();}
   if(document.getElementById('p-ops')&&workspace==='operations'&&R){try{renderOps();}catch(ignored){}}
-  if(isGuest){const b=document.getElementById('userBadge'); if(b) b.innerHTML=ico('user')+' '+(lang==='ar'?'زائر':'Guest'); const sel=document.getElementById('projSelect'); if(sel) sel.innerHTML='<option value="">-- '+(lang==='ar'?'مشروع غير محفوظ':'Unsaved Project')+' --</option>';}
+  if(isGuest){const b=document.getElementById('userBadge'); if(b) b.innerHTML=ico('user')+' '+(lang==='ar'?'زائر':'Guest'); _guestProjList();}
   else if(currentUid) loadProjectList(); else {const sel=document.getElementById('projSelect'); if(sel&&!isSharedView) sel.innerHTML=_unsavedOpt();}
   if(lang==='ar') localizeTree(document.body);
 }
@@ -9691,11 +9761,15 @@ function updateProjectBar(){
   if(el('btnCalcTop')) el('btnCalcTop').textContent=_t.calc;
   if(el('btnDL')) el('btnDL').textContent=_t.dl;
   if(el('btnPDF')) el('btnPDF').textContent=_t.pdf||'PDF';
+  _ib('btnStudyDl','download',lang==='ar'?'تنزيل':'Download'); _ib('btnStudyOpen','upload',lang==='ar'?'فتح':'Open');
+  if(el('discFoot')) el('discFoot').textContent=APP_CFG.disclaimer_short[lang==='ar'?'ar':'en'];
+  if(el('btnLogout')) el('btnLogout').textContent=isPublic()?(lang==='ar'?'تسجيل الدخول':'Sign in'):(_t.logout||'Logout');
   // Update shared banner if in shared view
   if(isSharedView){
     if(el('sharedBadge')) el('sharedBadge').textContent=_t.shareViewBadge||'SHARED VIEW';
     if(el('sharedMsg')) el('sharedMsg').textContent=(_t.shareViewMsg||'You are viewing shared projects')+(sharedReadOnly?(_t.shareViewMsgRO||' (read-only assumptions)'):'');
     if(el('sharedExitBtn')) el('sharedExitBtn').textContent=_t.shareExit||'Exit Shared View';
+    if(window.__studyLink) _studyBanner();
   }
 }
 
@@ -9705,6 +9779,7 @@ function updateProjectBar(){
   const isShared=await checkSharedLink();
   if(!isShared) checkSession();
   updateProjectBar();buildTabs();buildForm();
+  if(window.__studyLink){try{calculate();showTab('summary');}catch(e){console.warn('study link',e);} showDisclaimer();}
   if(isSharedView&&sharedReadOnly){setTimeout(()=>applyReadOnlyMode(),100);}
   try{ if(localStorage.getItem('refund_lang')==='ar'&&lang!=='ar') toggleLang(); }catch(ignored){}
 })();
