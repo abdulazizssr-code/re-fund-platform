@@ -672,6 +672,19 @@ canvas{max-width:100%;display:block}
 .es-tbl .es-pct{text-align:right;color:var(--es-on-surface-v);font-size:7px;font-family:var(--es-font-label)}
 .es-tbl .es-lbl{color:var(--es-on-surface-v);font-weight:400}
 .es-tbl3 td:nth-child(2),.es-tbl3 td:nth-child(3){text-align:right}
+.es-tbl4 td:nth-child(n+2){text-align:right}[dir=rtl] .es-tbl4 td:nth-child(n+2){text-align:left}
+.es-page .es-note{font-size:7px;margin-top:1.5mm}
+/* Summary on a phone (8.10): the print sheets reflow to one column; print is unchanged */
+@media screen{
+#p-summary.es-mob .es-page{width:var(--es-mob-w,360px);height:auto;overflow:visible;padding-bottom:4mm;margin-bottom:4mm}
+#p-summary.es-mob .es-hdr{height:auto;flex-wrap:wrap;gap:2mm;padding:3mm 4mm}
+#p-summary.es-mob .es-hdr-right{text-align:start!important}
+#p-summary.es-mob .es-value-strip,#p-summary.es-mob .es-kpi-strip{grid-template-columns:repeat(2,1fr);padding:3mm 4mm 0}
+#p-summary.es-mob .es-body{grid-template-columns:1fr;padding:3mm 4mm 0}
+#p-summary.es-mob .es-sales-wrap{padding:0 4mm;overflow-x:auto}
+#p-summary.es-mob .es-charts{flex-direction:column;padding:3mm 4mm 0}
+#p-summary.es-mob .es-footer{position:static;flex-direction:column;gap:1mm;padding:3mm 4mm 0}
+}
 
 /* ── Table Header ── */
 .es-tbl-hdr td{background:var(--es-secondary);color:#fff!important;font-weight:600;padding:1.8mm 2.5mm;font-size:7px;font-family:var(--es-font-label);text-transform:uppercase;letter-spacing:.5px}
@@ -2227,10 +2240,71 @@ function shortfallNote(r){
 }
 // ═══ END PUBLIC MODE ═══
 
+// ═══ REVIEW ITEMS (build 2026-12-05d) — readers of engine output; no figure is computed here except ratios of engine figures ═══
+const FUND_NAME_DEFAULT={ar:'صندوق تطوير عقاري',en:'Real Estate Development Fund'};
+// The untouched default fund name follows the language; any name the user typed is kept as typed
+function _fundNameFor(n){return (n===FUND_NAME_DEFAULT.ar||n===FUND_NAME_DEFAULT.en)?FUND_NAME_DEFAULT[lang==='ar'?'ar':'en']:n;}
+function _localizeDefaultFundName(){D.fund_name=_fundNameFor(D.fund_name);}
+// Glossary: one line per term, shown as ⓘ beside the input's label (fund-level id or project id)
+const GLOSSARY={
+  wafi_pct:['WAFI: the Saudi off-plan sales programme. Its fee is a deduction from sales, not a cost.','وافي: برنامج البيع على الخارطة في المملكة. رسومه تُخصم من المبيعات وليست تكلفة.'],
+  rett_pct:['RETT: Real Estate Transaction Tax, paid on the land purchase.','ضريبة التصرفات العقارية: تُدفع عند شراء الأرض.'],
+  saibor:['SAIBOR: the Saudi interbank offered rate. The facility costs SAIBOR plus the bank margin.','سايبور: سعر الإقراض بين البنوك السعودية. تكلفة التمويل = سايبور + هامش البنك.'],
+  margin:['Bank margin added to SAIBOR to give the facility rate.','هامش البنك المضاف إلى سايبور ليعطي سعر التمويل.'],
+  hurdle_rate:['Hurdle: the annual return investors receive before the manager earns a performance fee.','حد العائد: العائد السنوي للمستثمرين قبل استحقاق المدير رسوم الأداء.'],
+  perf_fee_pct:['Performance fee: the manager\'s share of profit above the hurdle.','رسوم الأداء: حصة المدير من الربح فوق حد العائد.'],
+  offplan_cap:['Off-plan cap: the most off-plan sales money the fund may use before the final quarter. 0 means no cap.','سقف البيع على الخارطة: أعلى مبلغ من متحصلات البيع على الخارطة يستخدمه الصندوق قبل الربع الأخير. صفر يعني بلا سقف.'],
+  ik_land_pct:['In-kind: a share paid in fund units instead of cash (here, of the land price).','عيني: حصة تُدفع بوحدات في الصندوق بدلاً من النقد (هنا من سعر الأرض).'],
+  ik_dev_pct:['In-kind: a share of the developer fee paid in fund units instead of cash.','عيني: حصة من أتعاب المطور تُدفع بوحدات في الصندوق بدلاً من النقد.'],
+  ik_con_pct:['In-kind: a share of the construction cost paid in fund units instead of cash.','عيني: حصة من تكلفة البناء تُدفع بوحدات في الصندوق بدلاً من النقد.'],
+  ik_brok_pct:['In-kind: a share of the brokerage paid in fund units instead of cash.','عيني: حصة من السعي تُدفع بوحدات في الصندوق بدلاً من النقد.'],
+  ik_mkt_pct:['In-kind: a share of the marketing cost paid in fund units instead of cash.','عيني: حصة من التسويق تُدفع بوحدات في الصندوق بدلاً من النقد.'],
+  ik_sell_pct:['In-kind: a share of the selling commission paid in fund units instead of cash.','عيني: حصة من عمولة البيع تُدفع بوحدات في الصندوق بدلاً من النقد.']
+};
+function _applyGlossary(root){
+  if(!root) return; const ar=lang==='ar';
+  Object.keys(GLOSSARY).forEach(k=>{
+    const el=root.querySelector('#'+k)||root.querySelector('#proj_'+k); if(!el) return;
+    const lb=el.parentElement&&el.parentElement.querySelector('label'); if(!lb||lb.querySelector('.gl-i')) return;
+    const t=GLOSSARY[k][ar?1:0];
+    lb.insertAdjacentHTML('beforeend',` <span class="tip-h gl-i" tabindex="0" title="${escH(t)}"><i>ⓘ</i><span class="tip-box">${escH(t)}</span></span>`);
+  });
+}
+// Lender view of the facility (8.9): peak balance and when, against cost and sales value, and when it is repaid
+function lenderMetrics(r){
+  const cl=r.qLoanClose||[], peak=Math.max(0,...cl), pq=cl.indexOf(peak);
+  let rq=-1; for(let i=Math.max(0,pq);i<cl.length;i++){ if(cl[i]<0.5){rq=i;break;} }
+  return {peak, peakQ:pq, repaidQ:rq, peakLtc:r.totalCost>0?peak/r.totalCost:0, ltvGdv:r.tRev>0?peak/r.tRev:0, salesCover:peak>0?r.tRev/peak:0};
+}
+// Investor view (8.3, 8.10): money in, money back, when, fee; all sums of engine arrays
+function investorMetrics(r){
+  const S=a=>(a||[]).reduce((x,y)=>x+y,0), inn=S(r.qEquity)+S(r.qIKTotal), dv=r.qDividends||[];
+  let first=-1,last=-1,pay=-1,cum=0;
+  dv.forEach((v,i)=>{ if(v>0.5){ if(first<0) first=i; last=i; } cum+=v; if(pay<0&&inn>0&&cum>=inn-0.5) pay=i; });
+  const fee=r.totalPerfFee!=null?r.totalPerfFee:S(r.qPerfFee);
+  return {inn, back:r.totalDiv, profitUH:r.totalDiv-inn, fee, firstQ:first, lastQ:last, paybackQ:pay};
+}
+// Sales delay (8.11): the same study with every sales schedule moved k quarters later and the fund extended by k quarters.
+// Construction and other schedules keep their quarters (padded with zeros). The engine (calcWith) computes every figure.
+function calcSalesDelay(k){
+  const nq=Math.floor((Number(D.fund_period_months)||0)/3); if(nq<2||!(k>0)) return null;
+  const KEYS=['schBaseCon','schDevFee','schContingency','schLicensing','schDesign','schInsurance','schSupervision','schMarketing','occupancySchedule','salesSchedule'];
+  const keep=projects.map(p=>KEYS.map(key=>p[key]));
+  try{
+    projects.forEach(p=>KEYS.forEach(key=>{
+      const a=rescaleSchedule(p[key]||[],nq);
+      p[key]=key==='salesSchedule'?Array(k).fill(0).concat(a):a.concat(Array(k).fill(0));
+    }));
+    const fp=document.getElementById('fund_period_months'), fpv=(fp?parseFloat(fp.value):Number(D.fund_period_months))||Number(D.fund_period_months);
+    return calcWith({fund_period_months:fpv+3*k});
+  } finally { projects.forEach((p,i)=>KEYS.forEach((key,j)=>{p[key]=keep[i][j];})); }
+}
+// ═══ END REVIEW ITEMS ═══
+
 // =============================================
 // STATE
 // =============================================
-let lang='en', R=null, currentRole='fund_manager';
+let lang='en', R=null, currentRole='fund_manager', sensHmRows='sa';
 let scenarios={base:null,upside:null,downside:null};
 
 const D={
@@ -2602,6 +2676,7 @@ function updateProjRETT(projIdx){
 }
 
 function buildForm(){
+  _localizeDefaultFundName();
   const p=document.getElementById('p-assumptions');
   const F=TX[lang].f;
   const P=projects[activeProjectIdx];
@@ -2715,6 +2790,7 @@ function buildForm(){
   buildSchedule();
   applyBaselineLock();
   if((isSharedView&&sharedReadOnly)||liveReadOnly) applyReadOnlyMode();
+  _applyGlossary(p);
 }
 
 function onInput(id){
@@ -3657,7 +3733,7 @@ function renderDashboard(){
       {title:DH.revCost,items:[
         [DH.totalRev,kM(R.tRev)],[lang==='ar'?'صافي الإيرادات (بعد رسوم البيع)':'Net Revenue (after selling costs)',kM(R.tRevNet)],[vatLabel,kM(R.totalCost)],[DH.grossProfit,kM(R.grossProfit)],[DH.profitMargin,fP(R.profitMargin)]]},
       {title:DH.invRet,items:[
-        [DH.irr,fP(irr)+_hurNote],[DH.eqMult,eqMult.toFixed(2)+'x'],[DH.annROI,fP(R.annualROI)],[DH.totalDiv,kM(R.totalDiv)],[DH.perfFee,kM(perfFee)]]},
+        [DH.irr,fP(irr)+_hurNote],[DH.eqMult,eqMult.toFixed(2)+'x'],[DH.annROI,fP(R.annualROI)],[DH.totalDiv,kM(R.totalDiv)],[DH.perfFee,kM(perfFee)],[L('Profit to unit holders','ربح حملة الوحدات'),kM(investorMetrics(R).profitUH)]]},
       {title:DH.debtFin,items:R.hasLeaseProjects?
         [[DH.totalDebt,kM(R.totalDebt)],[DH.ltcRatio,fP(R.ltc)],[DH.dcr,fP(dcr)]]:
         [[DH.totalDebt,kM(R.totalDebt)],[DH.ltcRatio,fP(R.ltc)]]},
@@ -3746,18 +3822,18 @@ function renderDashboard(){
     const wfGPFee=_vr?perfFee/V:perfFee; // ex-VAT if refunded, inc-VAT otherwise
     const wfResidualLP=Math.max(0,wfTotalCash-wfReturnOfCap-wfPrefPaid-perfFee);
     const gpLabel=_vr?
-      L('3. GP Performance Fee ex-VAT ('+R.A.perf_fee_pct+'%)','٣. رسوم أداء المدير بدون ضريبة ('+R.A.perf_fee_pct+'%)'):
-      L('3. GP Performance Fee incl. VAT ('+R.A.perf_fee_pct+'%)','٣. رسوم أداء المدير شامل الضريبة ('+R.A.perf_fee_pct+'%)');
+      L('3. GP Performance Fee ex-VAT ('+R.A.perf_fee_pct+'%)','3. رسوم أداء المدير بدون ضريبة ('+R.A.perf_fee_pct+'%)'):
+      L('3. GP Performance Fee incl. VAT ('+R.A.perf_fee_pct+'%)','3. رسوم أداء المدير شامل الضريبة ('+R.A.perf_fee_pct+'%)');
     html+=`<div class="tbl-wrap" style="margin-top:24px"><h3>${L('Waterfall Distribution','توزيع التدفقات النقدية')}</h3>
       <table class="dt" style="font-size:.9rem;width:100%"><thead><tr>
         <th style="text-align:left;min-width:220px">${L('Item','البند')}</th>
         <th style="text-align:right">${L('Amount (SAR)','المبلغ (ريال)')}</th>
       </tr></thead><tbody>
         <tr><td class="rl">${L('Total Cash Available','إجمالي النقد المتاح')}</td><td style="text-align:right;font-weight:600">${fN(wfTotalCash)}</td></tr>
-        <tr><td class="rl">${L('1. Return of Capital','١. استرداد رأس المال')}</td><td style="text-align:right">${fN(-wfReturnOfCap)}</td></tr>
-        <tr><td class="rl">${L('2. Preferred Return ('+R.A.hurdle_rate+'%)','٢. العائد المفضل ('+R.A.hurdle_rate+'%)')}${wfPrefPaid<wfPrefReturn-0.5?' <small style="font-weight:400;color:var(--on-surface-vl)">'+L('— '+fN(wfPrefPaid)+' paid of '+fN(wfPrefReturn)+' due at the hurdle','— المدفوع '+fN(wfPrefPaid)+' من '+fN(wfPrefReturn)+' مستحق عند حد العائد')+'</small>':''}</td><td style="text-align:right">${fN(-wfPrefPaid)}</td></tr>
+        <tr><td class="rl">${L('1. Return of Capital','1. استرداد رأس المال')}</td><td style="text-align:right">${fN(-wfReturnOfCap)}</td></tr>
+        <tr><td class="rl">${L('2. Preferred Return ('+R.A.hurdle_rate+'%)','2. العائد المفضل ('+R.A.hurdle_rate+'%)')}${wfPrefPaid<wfPrefReturn-0.5?' <small style="font-weight:400;color:var(--on-surface-vl)">'+L('— '+fN(wfPrefPaid)+' paid of '+fN(wfPrefReturn)+' due at the hurdle','— المدفوع '+fN(wfPrefPaid)+' من '+fN(wfPrefReturn)+' مستحق عند حد العائد')+'</small>':''}</td><td style="text-align:right">${fN(-wfPrefPaid)}</td></tr>
         <tr><td class="rl">${gpLabel}</td><td style="text-align:right">${fN(-wfGPFee)}</td></tr>
-        <tr class="bld"><td class="rl">${L('4. Residual to LPs','٤. المتبقي للمستثمرين')}</td><td style="text-align:right">${fN(wfResidualLP)}</td></tr>
+        <tr class="bld"><td class="rl">${L('4. Residual to LPs','4. المتبقي للمستثمرين')}</td><td style="text-align:right">${fN(wfResidualLP)}</td></tr>
       </tbody></table></div>`;
     // NAV Reconciliation — Total Equity Approach
     // Uses pre-computed qEqNAV and qTermAdj from calculate()
@@ -3805,7 +3881,9 @@ function renderDashboard(){
     const finItems=R.hasLeaseProjects?
       [[DH.dscr,avgDSCR.toFixed(2)+'x'],[DH.ltcRatio,fP(R.ltc)],[DH.ltvRatio,fP(ltvRatio)],[DH.totalDebt,fN(R.totalDebt)+' '+cur]]:
       [[DH.ltcRatio,fP(R.ltc)],[DH.ltvRatio,fP(ltvRatio)],[DH.totalDebt,kM(R.totalDebt)]];
-    const kG=[{title:DH.debtFin,items:finItems}];
+    const _lm=lenderMetrics(R), _qL=i=>i<0?'-':qlb[i];
+    const kG=[{title:DH.debtFin,items:finItems},
+      {title:L('Facility: lender view','التسهيل: منظور الممول'),items:[[L('Peak balance','أعلى رصيد'),kM(_lm.peak)+(_lm.peak>0.5?'<span class="kpi-pct">'+_qL(_lm.peakQ)+'</span>':'')],[L('Peak / sales value (LTV on GDV)','الذروة / قيمة المبيعات'),fP(_lm.ltvGdv)],[L('Sales cover of the peak','تغطية المبيعات للذروة'),_lm.peak>0.5?_lm.salesCover.toFixed(2)+'x':'-'],[L('Repaid in full by','السداد الكامل في'),_lm.peak>0.5?(_lm.repaidQ>=0?_qL(_lm.repaidQ):L('Not repaid','لم يُسدد')):'-']]}];
     let kH='';
     kG.forEach(g=>{
       kH+=`<div style="margin-bottom:28px"><div class="kpi-section-t">${g.title}</div>
@@ -4060,6 +4138,7 @@ function renderDebt(){
     <div class="ds-item"><div class="ds-lbl">${DL.totalDrawn}</div><div class="ds-val">${fN(r.totalDebt)} ${lang==='ar'?'ريال':'SAR'}</div></div>
     <div class="ds-item"><div class="ds-lbl">${DL.totalInt}</div><div class="ds-val">${fN(r.totalInt)} ${lang==='ar'?'ريال':'SAR'}</div></div>
     <div class="ds-item"><div class="ds-lbl">${DL.ltc}</div><div class="ds-val">${fP(r.ltc)}</div></div>
+    ${(()=>{const m=lenderMetrics(r),ar=lang==='ar';return m.peak>0.5?`<div class="ds-item"><div class="ds-lbl">${ar?'أعلى رصيد':'Peak balance'} (${lb[m.peakQ]})</div><div class="ds-val">${fN(m.peak)} ${ar?'ريال':'SAR'}</div></div><div class="ds-item"><div class="ds-lbl">${ar?'الذروة / قيمة المبيعات':'Peak / sales value (LTV on GDV)'}</div><div class="ds-val">${fP(m.ltvGdv)}</div></div>`:'';})()}
   </div>`;
   h+=`<div class="tbl-wrap"><table class="dt"><thead><tr><th class="rl">${DL.hdr}</th>${lb.map(q=>`<th>${q}</th>`).join('')}</tr></thead><tbody>`;
   h+=tr(DL.open,r.qLoanOpen);
@@ -4182,7 +4261,7 @@ function sumBuckets(nq,per,isAr){
   return out;
 }
 function sumAgg(arr,buckets){ return buckets.map(b=>b.idx.reduce((a,i)=>a+(arr[i]||0),0)); }
-function fitSummary(){const p=document.getElementById('p-summary');if(!p||!p.querySelector('.es-page'))return;const w=p.clientWidth||p.parentElement.clientWidth;if(!w)return;const z=Math.max(.5,Math.min(2,w/1123));p.style.setProperty('--es-zoom',z.toFixed(4));}
+function fitSummary(){const p=document.getElementById('p-summary');if(!p||!p.querySelector('.es-page'))return;const w=p.clientWidth||p.parentElement.clientWidth;if(!w)return;const mob=w<700;p.classList.toggle('es-mob',mob);if(mob)p.style.setProperty('--es-mob-w',Math.floor(w/1.5-2)+'px');const z=mob?1.5:Math.max(.5,Math.min(2,w/1123));p.style.setProperty('--es-zoom',z.toFixed(4));}
 window.addEventListener('resize',()=>{clearTimeout(window._fitT);window._fitT=setTimeout(fitSummary,120);});
 function setSumPeriod(v){ sumPeriod=v; renderSummary(); }
 function renderSummary(){
@@ -4261,7 +4340,7 @@ function renderSummary(){
   h+=`<div>`;
   h+=`<div class="es-sec"><div class="es-sec-title">${L('Key Assumptions & Project Info','الافتراضات الرئيسية')}</div></div>`;
   h+=`<table class="es-tbl" dir="${tblDir}">`;
-  [[L('Fund Name','اسم الصندوق'),escH(AA.fund_name||D.fund_name)],[L('Project Type','نوع المشروع'),ptype],[L('Location','الموقع'),loc],[L('Fund Period','مدة الصندوق'),(isAr?'<bdi>'+yrP+'</bdi> '+(parseFloat(yrP)>=3&&parseFloat(yrP)<=10?'سنوات':'سنة')+' / <bdi>'+nq+'</bdi> '+(nq>=3&&nq<=10?'أرباع':'ربع'):yrP+' yrs / '+nq+' Q')],
+  [[L('Fund Name','اسم الصندوق'),escH(_fundNameFor(AA.fund_name||D.fund_name))],[L('Project Type','نوع المشروع'),ptype],[L('Location','الموقع'),loc],[L('Fund Period','مدة الصندوق'),(isAr?'<bdi>'+yrP+'</bdi> '+(parseFloat(yrP)>=3&&parseFloat(yrP)<=10?'سنوات':'سنة')+' / <bdi>'+nq+'</bdi> '+(nq>=3&&nq<=10?'أرباع':'ربع'):yrP+' yrs / '+nq+' Q')],
    [L('Land Area','مساحة الأرض'),fU(fmt(RS.totalLandArea),sqm)],[L('Land Price','سعر المتر'),fUr(fmt(RS.avgLandPriceSqm||0),cur,sqm)],
    [L('Total GFA','المساحة المبنية'),fU(fmt(RS.totalBuildArea),sqm)],[L('Hurdle Rate','معدل العائد المستهدف'),AA.hurdle_rate+'%'],[L('Performance Fee','رسوم الأداء'),AA.perf_fee_pct+'%']
   ].forEach(([l,v])=>{
@@ -4338,8 +4417,10 @@ function renderSummary(){
   h+=`<div>`;
   h+=`<div class="es-sec"><div class="es-sec-title">${L('Revenue & Profitability','الإيرادات والربحية')}</div></div>`;
   const _vrR=Number(RS.A.vat_refund);
+  const _inv=investorMetrics(RS); // 8.3: net profit is before the performance fee; profit to unit holders = net profit − fee = distributions − money in
   h+=`<table class="es-tbl" dir="${tblDir}">`;
   [[L('Gross Sales','إجمالي المبيعات'),fU(fmt(RS.tRev),cur),false],[L('Less: WAFI Fee','ناقص: رسوم وافي'),fU(fmt(-RS.qWafi.reduce((a,b)=>a+b,0)/(_vrR?V:1)),cur),false],[L('Less: Selling Commission','ناقص: عمولات البيع'),fU(fmt(-RS.qSellExp.reduce((a,b)=>a+b,0)/(_vrR?V:1)),cur),false],[L('Net Revenue','صافي الإيرادات'),fU(fmt(RS.tRevNet!==undefined?RS.tRevNet:RS.tRev),cur),true],[L('Net Profit','صافي الربح'),fU(fmt(RS.grossProfit),cur),true],
+   [L('Less: Performance Fee','ناقص: رسوم الأداء'),fU(fmt(-_inv.fee),cur),false],[L('Profit to Unit Holders','ربح حملة الوحدات'),fU(fmt(_inv.profitUH),cur),true],
    [L('Return on Project','عائد المشروع'),_fP(RS.profitMargin),false],[L('ROE','عائد حملة الوحدات'),_fP(RS.roiUH),false],
    [L('IRR','العائد الداخلي'),_fP(irr),true],[L('Equity Multiple','مضاعف رأس المال'),eqMult.toFixed(2)+'x',false],
    [L('Annual Return on Cost','العائد السنوي على التكلفة'),_fP(RS.annualROI),false]
@@ -4381,7 +4462,7 @@ function renderSummary(){
   h+=`</div></div>`;
 
   // Footer
-  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 1/2</span></div></div>`;
+  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 1/3</span></div></div>`;
 
   // ═══ PAGE 2: CASH FLOW & SALES ═══
   h+=`<div class="es-page" dir="${isAr?'rtl':'ltr'}" style="font-family:${fontF}">`;
@@ -4444,7 +4525,51 @@ function renderSummary(){
     <div class="es-chart-donut"><div class="es-sec"><div class="es-sec-title">${L('Capital Structure','هيكل رأس المال')}</div></div><canvas id="esDonutChart"></canvas></div>
   </div>`;
 
-  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 2/2</span></div></div>`;
+  h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 2/3</span></div></div>`;
+
+  // ═══ PAGE 3: INVESTOR AND LENDER VIEW (build 2026-12-05d) ═══ every figure from the engine (RS, calcWith, calcSalesDelay)
+  {const qL=i=>i<0?'-':(RS.labels&&RS.labels[i]?(isAr?RS.labels[i].replace('Q','ربع '):RS.labels[i]):String(i+1));
+   const im=_inv, lm=lenderMetrics(RS), hr=Number(AA.hurdle_rate)||0;
+   const row=(l,v,hl)=>`<tr${hl?' class="es-hl"':''}><td class="es-lbl">${l}</td><td class="es-val" dir="${numDir}">${v}</td></tr>`;
+   h+=`<div class="es-page es-p3" dir="${isAr?'rtl':'ltr'}" style="font-family:${fontF}">`;
+   h+=`<div class="es-hdr" style="direction:${isAr?'rtl':'ltr'}"><div class="es-hdr-left"><img class="es-logo-img" src="${LOGO_B64}" alt="Musharaka"><div style="text-align:${isAr?'right':'left'}"><h1 style="font-family:${fontD}">${L('Investor and Lender View','منظور المستثمر والممول')}</h1><p class="es-sub">${L('Your money, timing and the facility','أموالك والتوقيت والتمويل')}</p></div></div><div class="es-hdr-right" style="text-align:${isAr?'left':'right'}"><div class="es-type">${ptype}</div><div class="es-meta">${loc} | ${dateStr} | ${cur}</div></div></div>`;
+   h+=`<div class="es-body">`;
+   // Your money (8.10)
+   h+=`<div><div class="es-sec"><div class="es-sec-title">${L('Your Money','أموالك')}</div></div><table class="es-tbl" dir="${tblDir}">`;
+   h+=row(L('Put in (cash and in-kind)','المدفوع (نقدي وعيني)'),fU(fmt(im.inn),cur));
+   h+=row(L('Paid back (distributions)','المسترد (التوزيعات)'),fU(fmt(im.back),cur));
+   h+=row(L('Profit to unit holders','ربح حملة الوحدات'),fU(fmt(im.profitUH),cur),true);
+   h+=row(L('Equity multiple','مضاعف رأس المال'),eqMult.toFixed(2)+'x');
+   h+=row(L('IRR','العائد الداخلي'),_fP(irr),true);
+   h+=row(L('First distribution','أول توزيع'),qL(im.firstQ));
+   h+=row(L('Money back in full by','استرداد كامل المدفوع في'),qL(im.paybackQ));
+   h+=row(L('Hurdle','حد العائد'),hr+'% '+L('a year','سنوياً'));
+   h+=row(L('Hurdle reached','تحقيق حد العائد'),hr<=0?'-':(irr>=hr/100?L('Yes','نعم'):L('No','لا')+' ('+_fP(irr)+')'));
+   h+=row(L('Performance fee to the manager','رسوم أداء المدير'),fU(fmt(im.fee),cur));
+   h+=`</table><div class="es-note">${L('The fee is paid only on profit above the hurdle. Money in counts cash and in-kind contributions.','تُدفع الرسوم على الربح فوق حد العائد فقط. المدفوع يشمل المساهمات النقدية والعينية.')}</div></div>`;
+   // If sales are late (8.11)
+   h+=`<div><div class="es-sec"><div class="es-sec-title">${L('If Sales Are Late','إذا تأخرت المبيعات')}</div></div>`;
+   if(_fcv){ h+=`<div class="es-note">${L('Shown for the feasibility study.','يظهر في دراسة الجدوى.')}</div>`; }
+   else {
+     const cases=[[L('As planned','حسب الخطة'),base],[L('6 months late','متأخرة 6 أشهر'),calcSalesDelay(2)],[L('12 months late','متأخرة 12 شهراً'),calcSalesDelay(4)]];
+     h+=`<table class="es-tbl es-tbl4" dir="${tblDir}"><tr class="es-tbl-hdr"><td>${L('Sales','المبيعات')}</td><td>${L('IRR','العائد')}</td><td>${L('Multiple','المضاعف')}</td><td>${L('Net profit','صافي الربح')}</td></tr>`;
+     cases.forEach(([l,r],i)=>{ h+=`<tr${i===0?' class="es-hl"':''}><td class="es-lbl">${l}</td><td class="es-val" dir="${numDir}">${r?_fP(r.irr):'-'}</td><td class="es-val" dir="${numDir}">${r?r.eqMult.toFixed(2)+'x':'-'}</td><td class="es-val" dir="${numDir}">${r?fmt(r.netProfit):'-'}</td></tr>`; });
+     h+=`</table><div class="es-note">${L('Every sale moves later by the delay and the fund runs that much longer; construction keeps its plan. Extra interest and fund expenses are included.','تتأخر كل المبيعات بمدة التأخير ويمتد الصندوق بالمدة نفسها، ويبقى البناء على خطته. تشمل الأرقام الأرباح ومصاريف الصندوق الإضافية.')}</div>`;
+   }
+   h+=`</div>`;
+   // Bank facility (8.9)
+   h+=`<div><div class="es-sec"><div class="es-sec-title">${L('Bank Facility','التمويل البنكي')}</div></div><table class="es-tbl" dir="${tblDir}">`;
+   h+=row(L('Peak balance','أعلى رصيد'),fU(fmt(lm.peak),cur),true);
+   h+=row(L('Peak reached in','الوصول للذروة في'),lm.peak>0.5?qL(lm.peakQ):'-');
+   h+=row(L('Peak / total cost (LTC)','الذروة / إجمالي التكاليف'),_fP(lm.peakLtc));
+   h+=row(L('Peak / sales value (LTV on GDV)','الذروة / قيمة المبيعات'),_fP(lm.ltvGdv));
+   h+=row(L('Sales cover of the peak','تغطية المبيعات للذروة'),lm.peak>0.5?lm.salesCover.toFixed(2)+'x':'-');
+   h+=row(L('Repaid in full by','السداد الكامل في'),lm.peak>0.5?(lm.repaidQ>=0?qL(lm.repaidQ):L('Not repaid','لم يُسدد')):'-');
+   h+=row(L('Total financing cost','إجمالي تكلفة التمويل'),fU(fmt(RS.totalInt),cur));
+   h+=`</table>`+(RS.finalShortfall>1?`<div class="es-note">${L('Sales do not repay the facility: short ','المبيعات لا تكفي لسداد التمويل: عجز ')}${fmt(RS.finalShortfall)} ${curText}</div>`:'')+`</div>`;
+   h+=`</div>`;
+   h+=`<div class="es-footer"><span>${L('CONFIDENTIAL — For authorized recipients only.','سري — للمخولين فقط')} · ${L(APP_CFG.disclaimer_short.en,APP_CFG.disclaimer_short.ar)}</span><span>${L('Mizan','ميزان')}  |  ${L('Page','صفحة')} 3/3</span></div></div>`;
+  }
 
   p.innerHTML=h;fitSummary();
 
@@ -5762,7 +5887,7 @@ function _rfNorm(){const d=defaultRF();for(const k in d) if(reforecastSettings[k
 // shifts schedules, adds one-off items or overrides assumptions, and only while it is running.
 // ═══════════════════════════════════════════════════════════════════════════════════════
 var _SKETCH=null; // set only while a sketch runs
-const BUILD='2026-12-05c';
+const BUILD='2026-12-05d';
 (function(){const e=document.querySelector('.footer .build');if(e)e.textContent='· build '+BUILD;})(); // footer label always shows BUILD
 const SK_LINES=[['equity','Equity injection (cash)','ضخ رأس المال (نقد)'],['land','Land price','سعر الأرض'],['brokerage','Brokerage','السعي'],['rett','RETT','ضريبة التصرفات'],['fund_setup','Fund setup','تأسيس الصندوق'],['spv','SPV setup','تأسيس الشركة'],['fin_advisor','Financial advisor','المستشار المالي'],['arr_fee','Arrangement fee','رسوم الترتيب'],['bank_mgmt','Bank management fee','رسوم إدارة البنك'],['custody','Custody','الحفظ'],['auditor','Auditor','المحاسب القانوني'],['sharia','Sharia committee','الهيئة الشرعية'],['engineering','Engineering consultant','الاستشاري الهندسي'],['board','Board compensation','مكافآت المجلس'],['base_con','Base construction','تكاليف البناء'],['dev_fee','Developer fee','رسوم التطوير'],['contingency','Contingency','احتياطي الطوارئ'],['design','Design fee','رسوم التصميم'],['supervision','Supervision fee','رسوم الإشراف'],['licensing','Licensing fee','رسوم الترخيص'],['insurance','Insurance','التأمين'],['marketing','Marketing','التسويق'],['revenue','Sales revenue','إيرادات المبيعات']];
 const SK_SCHED={base_con:'schBaseCon',dev_fee:'schDevFee',contingency:'schContingency',design:'schDesign',supervision:'schSupervision',licensing:'schLicensing',insurance:'schInsurance',marketing:'schMarketing',revenue:'salesSchedule'};
@@ -6828,7 +6953,7 @@ function navReportHtml(lg,L,S){const ar=lg==='ar',n=navCfg(),A=(R2&&R2.A)||(R&&R
   const f2=v=>(v<0?'(':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(v<0?')':'');
   const dt=new Date(S.date+'T00:00:00Z'),dstr=dt.toLocaleDateString(ar?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
   const now=new Date(),gen=now.toLocaleDateString(ar?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'})+(ar?'، ':', ')+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  const fund=escH(A.fund_name||D.fund_name||'');
+  const fund=escH(_fundNameFor(A.fund_name||D.fund_name||''));
   const nm=x=>{const t=escH(ar?x.ar:x.en);return t.replace(/\(([^)]*\d[^)]*)\)/g,'<bdi dir="ltr">($1)</bdi>');};
   const rows=a=>a.map(x=>`<tr><td>${nm(x)}</td><td class="num">${f2(x.v)}</td></tr>`).join('');
   const T=ar?{t:'صافي قيمة الأصول',asat:'كما في',cur:'ريال سعودي',a:'الأصول',l:'الالتزامات',ta:'إجمالي الأصول',tl:'إجمالي الالتزامات',na:'صافي الأصول',u:'الوحدات القائمة',up:'سعر الوحدة',sar:'ريال',by:'إعداد مدير الصندوق',gen:'تاريخ الإصدار',pg:'صفحة 1 من 1',none:'لا يوجد'}
@@ -8434,7 +8559,7 @@ function dlExcel(){
   rows.push('<row>'+tx(lang==='ar'?APP_CFG.disclaimer_short.ar+' كل رقم محسوب من المدخلات في ورقة الافتراضات.':APP_CFG.disclaimer_short.en+' Every figure is computed from the inputs on the Assumptions sheet.',S.note)+'</row>'); // disclaimer (build 2026-12-05b), replaces the blank row so no row moves
 
   rows.push('<row>'+secHdr('KEY ASSUMPTIONS & PROJECT INFO')+'</row>');
-  rows.push('<row>'+lbl('Fund Name',false)+blueTx(A.fund_name||'')+'</row>');
+  rows.push('<row>'+lbl('Fund Name',false)+blueTx(_fundNameFor(A.fund_name||''))+'</row>');
   const _ptk=A.project_type||'residential';
   const _ptm={residential:'Residential',commercial:'Commercial',mixed:'Mixed-Use',hospitality:'Hospitality',industrial:'Industrial',infrastructure:'Infrastructure'};
   rows.push('<row>'+lbl('Project Type / Location',true)+blueTx((_ptm[_ptk]||_ptk)+' — '+(A.project_location||''))+'</row>');
@@ -9454,6 +9579,7 @@ function renderSensitivity(){
   const _baseSP=R.avgSalePriceSqm||0;
   const _baseSA=R.totalSellArea||0;
   const _baseCC=R.totalBuildArea>0?R.baseCon/R.totalBuildArea:0;
+  const _baseLP=R.avgLandPriceSqm||0, _ar=lang==='ar';
   p.innerHTML=`<div class="sens-layout">
     <div class="sens-sidebar">
       <h3>${SL.drivers}</h3>
@@ -9463,6 +9589,8 @@ function renderSensitivity(){
         <input type="range" id="sr_sa" min="${Math.round(_baseSA*0.5)}" max="${Math.round(_baseSA*1.5)}" step="1" value="${Math.round(_baseSA)}" data-base="${_baseSA}" oninput="syncSensRange('sa')"></div>
       <div class="sld-group"><label><span>${SL.conCost}</span> <input type="number" class="sens-num" id="sn_cc" value="${Math.round(_baseCC)}" onchange="syncSensNum('cc')"></label>
         <input type="range" id="sr_cc" min="${Math.round(_baseCC*0.5)}" max="${Math.round(_baseCC*2)}" step="1" value="${Math.round(_baseCC)}" data-base="${_baseCC}" oninput="syncSensRange('cc')"></div>
+      <div class="sld-group"><label><span>${_ar?'سعر الأرض / م²':'Land Price / sqm'}</span> <input type="number" class="sens-num" id="sn_lp" value="${Math.round(_baseLP)}" onchange="syncSensNum('lp')"></label>
+        <input type="range" id="sr_lp" min="${Math.round(_baseLP*0.5)}" max="${Math.round(_baseLP*1.5)}" step="1" value="${Math.round(_baseLP)}" data-base="${_baseLP}" oninput="syncSensRange('lp')"></div>
       <div class="sld-group"><label><span>${SL.saibor}</span> <input type="number" class="sens-num" id="sn_sb" value="${D.saibor}" step="0.1" onchange="syncSensNum('sb')"></label>
         <input type="range" id="sr_sb" min="${Math.max(0,D.saibor-3).toFixed(1)}" max="${(D.saibor+3).toFixed(1)}" step="0.1" value="${D.saibor}" oninput="syncSensRange('sb')"></div>
       <div class="sld-group"><label><span>${SL.fundPeriod}</span> <input type="number" class="sens-num" id="sn_fp" value="${D.fund_period_months}" step="3" onchange="syncSensNum('fp')"></label>
@@ -9481,7 +9609,8 @@ function renderSensitivity(){
       </div>
       <div class="ch-card"><h3>${SL.cfQuarter}<span class="ch-unit">SAR</span></h3><canvas id="cSensCF"></canvas></div>
       <div class="hm-wrap"><h3>${SL.irrHeatmap}</h3>
-        <p>${SL.hmDesc}</p>
+        <div class="sum-bar" style="padding:0 0 8px"><span>${_ar?'الصفوف':'Rows'}</span><span class="sum-seg">${[['sa',SL.sellArea],['lp',_ar?'سعر الأرض / م²':'Land price / sqm']].map(([v,t])=>`<a class="${sensHmRows===v?'on':''}" data-v="${v}" onclick="setSensHmRows('${v}')">${t}</a>`).join('')}</span></div>
+        <p id="hmDesc">${sensHmDesc()}</p>
         <canvas id="cHeatmap"></canvas>
       </div>
     </div>
@@ -9516,6 +9645,10 @@ function onSensSlider(){
   const spEl=document.getElementById('sr_sp');
   const saEl=document.getElementById('sr_sa');
   const ccEl=document.getElementById('sr_cc');
+  const lpEl=document.getElementById('sr_lp');
+  const baseLP=parseFloat(lpEl?.dataset.base)||1;
+  const lp=parseFloat(lpEl?.value)||baseLP;
+  const lpScale=baseLP>0?lp/baseLP:1;
   const baseSP=parseFloat(spEl?.dataset.base)||1;
   const baseSA=parseFloat(saEl?.dataset.base)||1;
   const baseCC=parseFloat(ccEl?.dataset.base)||1;
@@ -9534,12 +9667,14 @@ function onSensSlider(){
   const origValues=projects.map(p=>({
     sale_price_sqm:p.sale_price_sqm,
     sell_area:p.sell_area,
-    dev_cost_sqm:p.dev_cost_sqm
+    dev_cost_sqm:p.dev_cost_sqm,
+    land_price_sqm:p.land_price_sqm
   }));
   projects.forEach(p=>{
     p.sale_price_sqm=(p.sale_price_sqm||0)*spScale;
     p.sell_area=(p.sell_area||0)*saScale;
     p.dev_cost_sqm=(p.dev_cost_sqm||0)*ccScale;
+    p.land_price_sqm=(p.land_price_sqm||0)*lpScale;
   });
   const res=calcWith({saibor:sb, fund_period_months:fp});
   // Restore original values
@@ -9547,6 +9682,7 @@ function onSensSlider(){
     p.sale_price_sqm=origValues[i].sale_price_sqm;
     p.sell_area=origValues[i].sell_area;
     p.dev_cost_sqm=origValues[i].dev_cost_sqm;
+    p.land_price_sqm=origValues[i].land_price_sqm;
   });
   const base=calcWith({});
   if(!res||!base) return;
@@ -9586,22 +9722,24 @@ function onSensSlider(){
     const n=9;
     const hmBaseSP=baseSP, hmBaseSA=baseSA;
     const spVals=Array.from({length:n},(_,i)=>Math.round(sp*(0.8+i*0.4/(n-1))));
-    const saVals=Array.from({length:n},(_,i)=>Math.round(sa*(0.8+i*0.4/(n-1))));
+    const byLand=sensHmRows==='lp', rowBase=byLand?baseLP:hmBaseSA;
+    const saVals=Array.from({length:n},(_,i)=>Math.round((byLand?lp:sa)*(0.8+i*0.4/(n-1))));
 
     const matrix=[];
     let minIRR=Infinity, maxIRR=-Infinity;
     // Save original project values for heatmap
-    const hmOrig=projects.map(p=>({sale_price_sqm:p.sale_price_sqm,sell_area:p.sell_area,dev_cost_sqm:p.dev_cost_sqm}));
+    const hmOrig=projects.map(p=>({sale_price_sqm:p.sale_price_sqm,sell_area:p.sell_area,dev_cost_sqm:p.dev_cost_sqm,land_price_sqm:p.land_price_sqm}));
     for(let r=0;r<n;r++){
       matrix[r]=[];
       for(let c=0;c<n;c++){
         // Scale projects proportionally for each heatmap cell
         const spSc=hmBaseSP>0?spVals[c]/hmBaseSP:1;
-        const saSc=hmBaseSA>0?saVals[r]/hmBaseSA:1;
+        const rSc=rowBase>0?saVals[r]/rowBase:1;
         projects.forEach((p,i)=>{
           p.sale_price_sqm=hmOrig[i].sale_price_sqm*spSc;
-          p.sell_area=hmOrig[i].sell_area*saSc;
+          p.sell_area=hmOrig[i].sell_area*(byLand?saScale:rSc);
           p.dev_cost_sqm=hmOrig[i].dev_cost_sqm*ccScale;
+          p.land_price_sqm=hmOrig[i].land_price_sqm*(byLand?rSc:lpScale);
         });
         const result=calcWith({saibor:sb, fund_period_months:fp});
         const rawIrr=result?result.irr:0;
@@ -9612,7 +9750,7 @@ function onSensSlider(){
       }
     }
     // Restore original project values
-    projects.forEach((p,i)=>{p.sale_price_sqm=hmOrig[i].sale_price_sqm;p.sell_area=hmOrig[i].sell_area;p.dev_cost_sqm=hmOrig[i].dev_cost_sqm;});
+    projects.forEach((p,i)=>{p.sale_price_sqm=hmOrig[i].sale_price_sqm;p.sell_area=hmOrig[i].sell_area;p.dev_cost_sqm=hmOrig[i].dev_cost_sqm;p.land_price_sqm=hmOrig[i].land_price_sqm;});
 
     const pad={t:40,r:80,b:50,l:80};
     const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
@@ -9628,9 +9766,10 @@ function onSensSlider(){
       const f=Math.min((t-1)/0.5,1);return `rgb(${119-Math.round((119-0)*f)},${90-Math.round((90-50)*f)},${25+Math.round((45-25)*f)})`;
     }
 
+    const rtl=lang==='ar', cx=c=>pad.l+(rtl?n-1-c:c)*cellW;
     for(let r=0;r<n;r++){
       for(let c=0;c<n;c++){
-        const x=pad.l+c*cellW, y=pad.t+r*cellH;
+        const x=cx(c), y=pad.t+r*cellH;
         ctx.fillStyle=irrColor(matrix[r][c]);
         ctx.fillRect(x,y,cellW-1,cellH-1);
         ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -9639,18 +9778,18 @@ function onSensSlider(){
     }
 
     ctx.fillStyle='#333';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
-    spVals.forEach((v,i)=>ctx.fillText(fM(v),pad.l+i*cellW+cellW/2,pad.t+n*cellH+6));
+    spVals.forEach((v,i)=>ctx.fillText(fN(v),cx(i)+cellW/2,pad.t+n*cellH+6)); // full figures: a ±20% range of a price per sqm rounds to one value in millions/thousands
     ctx.font='bold 10px sans-serif';
     ctx.fillText(TX[lang].sens.hmXLabel,pad.l+cW/2,H-10);
 
-    ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='9px sans-serif';
-    saVals.forEach((v,i)=>ctx.fillText(fM(v),pad.l-8,pad.t+i*cellH+cellH/2));
-    ctx.save();ctx.translate(14,pad.t+cH/2);ctx.rotate(-Math.PI/2);
+    ctx.textAlign=rtl?'left':'right';ctx.textBaseline='middle';ctx.font='9px sans-serif';
+    saVals.forEach((v,i)=>ctx.fillText(fN(v),rtl?W-pad.r+8:pad.l-8,pad.t+i*cellH+cellH/2));
+    ctx.save();ctx.translate(rtl?W-14:14,pad.t+cH/2);ctx.rotate(rtl?Math.PI/2:-Math.PI/2);
     ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-    ctx.fillText(TX[lang].sens.hmYLabel,0,0);
+    ctx.fillText(byLand?(rtl?'سعر الأرض / م²':'Land price / sqm'):TX[lang].sens.hmYLabel,0,0);
     ctx.restore();
 
-    const lx=W-pad.r+10,ly=pad.t;
+    const lx=rtl?10:W-pad.r+10,ly=pad.t;
     const lH=cH, lW=14;
     const steps=20;
     for(let i=0;i<steps;i++){
@@ -9666,6 +9805,8 @@ function onSensSlider(){
   }
 }
 
+function sensHmDesc(){const ar=lang==='ar';return sensHmRows==='lp'?(ar?'العائد الداخلي عند كل سعر بيع (الأعمدة) وسعر أرض (الصفوف)، ±20% حول القيم الحالية.':'IRR at each sale price (columns) and land price (rows), ±20% around the current values.'):TX[lang].sens.hmDesc;}
+function setSensHmRows(v){sensHmRows=v;document.querySelectorAll('#p-sensitivity .hm-wrap .sum-seg a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));const d=document.getElementById('hmDesc');if(d)d.textContent=sensHmDesc();onSensSlider();}
 function resetSensSliders(){
   const sp=document.getElementById('sr_sp');
   const sa=document.getElementById('sr_sa');
@@ -9675,10 +9816,11 @@ function resetSensSliders(){
   if(sp) sp.value=sp.dataset.base||0;
   if(sa) sa.value=sa.dataset.base||0;
   if(cc) cc.value=cc.dataset.base||0;
+  {const lp=document.getElementById('sr_lp'); if(lp) lp.value=lp.dataset.base||0;}
   if(sb) sb.value=D.saibor;
   if(fp) fp.value=D.fund_period_months;
   // Sync number inputs
-  ['sp','sa','cc','sb','fp'].forEach(k=>{
+  ['sp','sa','cc','lp','sb','fp'].forEach(k=>{
     const r=document.getElementById('sr_'+k);
     const n=document.getElementById('sn_'+k);
     if(r&&n) n.value=r.value;
