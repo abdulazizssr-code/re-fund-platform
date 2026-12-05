@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://hzvdsfyjbktanqdvojqb.supabase.co wss://hzvdsfyjbktanqdvojqb.supabase.co https://re-fund-share.aziz-fund.workers.dev https://cdnjs.cloudflare.com https://cdn.jsdelivr.net blob: data:">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <title>Mizan</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display&family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Work+Sans:wght@400;500;600&family=Noto+Kufi+Arabic:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/@emran-alhaddad/saudi-riyal-font/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@emran-alhaddad/saudi-riyal-font@1.1.0/index.css" rel="stylesheet" integrity="sha384-41QG9gBSXZWXLX102mXAggx5+LcsU7wKTf6bpEwUHRpxbL/JMTXT0sVwDKernnXJ" crossorigin="anonymous">
 <!-- Firebase SDK (compat mode for single-file apps) -->
 <script>try{if(localStorage.theme!=='classic')document.documentElement.dataset.theme='gulf'}catch(e){document.documentElement.dataset.theme='gulf'}</script>
 <style>
@@ -712,8 +713,8 @@ canvas{max-width:100%;display:block}
 .es-sales-wrap{padding:0 14mm;margin-top:3.5mm}
 .sp-typed{width:62px;font-weight:700;color:#1b1c19;background:#fbf6e9;border-color:#b5985a!important}.sp-auto{width:62px;color:#8a8a80;background:transparent}.sp-x{margin-inline-start:3px;font-size:.9rem;color:#9a4a3a}
 .sum-bar{display:flex;align-items:center;gap:6px;padding:6px 14mm;font-size:.8rem;color:var(--ink-3,#6b6b60)}
-.sum-bar a{cursor:pointer;padding:3px 10px;border-radius:999px;border:1px solid var(--line,#ddd)}
-.sum-bar a.on{background:var(--ink,#3a3a32);color:#fff;border-color:var(--ink,#3a3a32)}
+.sum-bar a,.sum-seg a{cursor:pointer;padding:3px 10px;border-radius:999px;border:1px solid var(--line,#ddd)}.sum-seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.sum-bar a.on,.sum-seg a.on{background:var(--ink,#3a3a32);color:#fff;border-color:var(--ink,#3a3a32)}
 .sum-bar-note{margin-inline-start:auto;font-size:.75rem}
 @media print{.sum-bar{display:none}}
 .es-sales{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--es-font-body);font-size:7.5px}
@@ -882,6 +883,7 @@ html[data-theme=gulf] .ops-nav button:focus-visible{outline-offset:0}
 /* forms: one control height in both languages (Cairo's tall metrics no longer stretch the Arabic rows); wider selects so option text is not clipped */
 html[data-theme=gulf] .frow{grid-template-columns:1fr 150px 150px}
 html[data-theme=gulf] .frow-2{grid-template-columns:1fr 150px}
+@media(max-width:560px){html[data-theme=gulf] .frow{grid-template-columns:1fr 1fr}html[data-theme=gulf] .frow>label{grid-column:1/-1}html[data-theme=gulf] .frow-2{grid-template-columns:1fr 130px}html[data-theme=gulf] .frow-2>label{grid-column:auto}.frow input,.frow select{min-width:0;width:100%}}
 html[data-theme=gulf] .frow input,html[data-theme=gulf] .frow select{height:40px;padding-top:0;padding-bottom:0;line-height:1.2}
 html[data-theme=gulf] .frow input[readonly]{height:40px;padding-top:0;padding-bottom:0}
 html[data-theme=gulf] .project-bar select{height:36px;padding-top:0;padding-bottom:0}
@@ -908,10 +910,10 @@ html[data-theme=gulf] .sens-sidebar>div:has(.btn-sens){flex-wrap:wrap}
 html[data-theme=gulf] .btn-sens{flex:1 1 100%;font-family:'Manrope',system-ui,sans-serif;font-size:.86rem;font-weight:700;border-radius:999px;padding:10px 16px;letter-spacing:0}
 html[data-theme=gulf] .btn-sens:hover{filter:brightness(1.08)}
 /* segmented controls: one vocabulary (sand track, white active pill) */
-html[data-theme=gulf] .cx-seg,html[data-theme=gulf] .view-stamp .vs-sw,html[data-theme=gulf] .sum-bar .sum-seg{display:inline-flex;background:var(--surface-ch);border-radius:999px;padding:3px;gap:2px}
-html[data-theme=gulf] .cx-seg a,html[data-theme=gulf] .view-stamp .vs-sw a,html[data-theme=gulf] .sum-bar a{padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--on-surface-v);border:none;margin:0;cursor:pointer}
+html[data-theme=gulf] .cx-seg,html[data-theme=gulf] .view-stamp .vs-sw,html[data-theme=gulf] .sum-seg{display:inline-flex;background:var(--surface-ch);border-radius:999px;padding:3px;gap:2px}
+html[data-theme=gulf] .cx-seg a,html[data-theme=gulf] .view-stamp .vs-sw a,html[data-theme=gulf] .sum-bar a,html[data-theme=gulf] .sum-seg a{padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--on-surface-v);border:none;margin:0;cursor:pointer}
 html[data-theme=gulf] .cx-seg a:hover,html[data-theme=gulf] .view-stamp .vs-sw a:hover,html[data-theme=gulf] .sum-bar a:hover,html[data-theme=gulf] .ops-view span:hover{color:var(--primary)}
-html[data-theme=gulf] .cx-seg a.on,html[data-theme=gulf] .view-stamp .vs-sw a.on,html[data-theme=gulf] .sum-bar a.on{background:#fff;color:var(--primary);box-shadow:0 1px 2px rgba(31,42,38,.08);border:none}
+html[data-theme=gulf] .cx-seg a.on,html[data-theme=gulf] .view-stamp .vs-sw a.on,html[data-theme=gulf] .sum-bar a.on,html[data-theme=gulf] .sum-seg a.on{background:#fff;color:var(--primary);box-shadow:0 1px 2px rgba(31,42,38,.08);border:none}
 html[data-theme=gulf] .view-stamp{background:#fff;border:1px solid var(--outline);color:var(--on-surface-v);font-family:'Manrope',system-ui,sans-serif}
 html[data-theme=gulf] .view-stamp.fc{background:#fff;border-color:var(--outline);color:#6d5320}
 /* Summary controls: schedule toggle aligned to the page's start edge, no column-count hint */
@@ -1266,6 +1268,15 @@ let _liveCh=null;         // Supabase realtime channel for the open project
 // ═══════════════════════════════════════════════
 function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function isUnsafeKey(k){return k==='__proto__'||k==='constructor'||k==='prototype';}
+// Loaded data (shared links, .mizan files, live-shared projects) is untrusted. Identifier fields are rendered inside inline
+// onclick/onchange strings, where HTML escaping does not protect: quotes, backslashes, angle brackets, & and line breaks are replaced. App-made ids are unchanged.
+const _ID_FIELDS={id:1,key:1,no:1,contractId:1,paymentId:1,sketchId:1};
+function _scrubIds(o,depth){depth=depth||0; if(!o||typeof o!=='object'||depth>12) return o;
+  if(Array.isArray(o)){o.forEach(v=>_scrubIds(v,depth+1));return o;}
+  Object.keys(o).forEach(k=>{ if(isUnsafeKey(k)){delete o[k];return;} const v=o[k];
+    if(_ID_FIELDS[k]&&typeof v==='string'&&/['"\\<>&`\r\n]/.test(v)) o[k]=v.replace(/['"\\<>&`\r\n]/g,'_');
+    else if(v&&typeof v==='object') _scrubIds(v,depth+1); });
+  return o;}
 
 function _authMsg(id,text){const el=document.getElementById(id);if(!el)return;el.textContent=text;el.style.display=text?'block':'none';}
 function _authErr(e){
@@ -1348,7 +1359,7 @@ async function doResetPassword(){
 // After clicking a recovery link Supabase signs the user in with a PASSWORD_RECOVERY event → ask for a new password.
 async function _promptNewPassword(){
   const p=prompt(lang==='ar'?'أدخل كلمة المرور الجديدة (6 أحرف على الأقل)':'Enter your new password (min 6 characters)');
-  if(!p) return; if(p.length<6){alert(lang==='ar'?'كلمة المرور قصيرة':'Password too short');return _promptNewPassword();}
+  if(!p) return; if(p.length<8){alert(lang==='ar'?'كلمة المرور 8 أحرف على الأقل':'Password must be at least 8 characters');return _promptNewPassword();}
   const {error}=await sb.auth.updateUser({password:p});
   alert(error?_authErr(error):(lang==='ar'?'تم تحديث كلمة المرور':'Password updated'));
 }
@@ -1363,21 +1374,24 @@ function openAcctSettings(){
 }
 function closeAcctSettings(){document.getElementById('acctOverlay').classList.remove('open');}
 async function saveAcctSettings(){
-  _authMsg('acctError','');_authMsg('acctSuccess','');
+  _authMsg('acctError','');_authMsg('acctSuccess','');const T=(en,ar)=>lang==='ar'?ar:en;
   const btn=document.getElementById('btnAcctSave');
   const newEmail=document.getElementById('acctEmail').value.trim().toLowerCase();
   const newPass=document.getElementById('acctNewPass').value;
   const patch={};
-  if(newEmail&&newEmail!==currentEmail){ if(!newEmail.includes('@')){_authMsg('acctError','Please enter a valid email address.');return;} patch.email=newEmail; }
-  if(newPass){ if(newPass.length<6){_authMsg('acctError','New password must be at least 6 characters.');return;} patch.password=newPass; }
-  if(!Object.keys(patch).length){_authMsg('acctSuccess','No changes to save.');return;}
-  btn.disabled=true;btn.textContent='Saving...';
+  if(newEmail&&newEmail!==currentEmail){ if(!newEmail.includes('@')){_authMsg('acctError',T('Please enter a valid email address.','أدخل بريداً إلكترونياً صحيحاً.'));return;} patch.email=newEmail; }
+  if(newPass){ if(newPass.length<8){_authMsg('acctError',T('New password must be at least 8 characters.','كلمة المرور الجديدة 8 أحرف على الأقل.'));return;} patch.password=newPass; }
+  if(!Object.keys(patch).length){_authMsg('acctSuccess',T('No changes to save.','لا توجد تغييرات للحفظ.'));return;}
+  const curPass=document.getElementById('acctCurPass').value; // security (2026-12-05e): the current password is checked before email or password change
+  if(!curPass){_authMsg('acctError',T('Enter your current password to save changes.','أدخل كلمة المرور الحالية لحفظ التغييرات.'));return;}
+  btn.disabled=true;btn.textContent=T('Saving...','جارٍ الحفظ...');
   try{
+    {const {error:re}=await sb.auth.signInWithPassword({email:currentEmail,password:curPass}); if(re){_authMsg('acctError',T('Current password is incorrect.','كلمة المرور الحالية غير صحيحة.'));return;}}
     const {error}=await sb.auth.updateUser(patch); if(error) throw error;
-    _authMsg('acctSuccess','Settings saved.'+(patch.email?' Confirm the change from BOTH inboxes.':''));
+    _authMsg('acctSuccess',T('Settings saved.','تم الحفظ.')+(patch.email?T(' Confirm the change from BOTH inboxes.',' أكّد التغيير من البريدين.'):''));
     document.getElementById('acctCurPass').value='';document.getElementById('acctNewPass').value='';
-  }catch(e){_authMsg('acctError','Failed to save: '+_authErr(e));}
-  finally{btn.disabled=false;btn.textContent='Save Changes';}
+  }catch(e){_authMsg('acctError',T('Failed to save: ','تعذّر الحفظ: ')+_authErr(e));}
+  finally{btn.disabled=false;btn.textContent=T('Save Changes','حفظ التغييرات');}
 }
 
 async function doSignup(){
@@ -1385,7 +1399,7 @@ async function doSignup(){
   const p=document.getElementById('loginPass').value, c=document.getElementById('signupConfirm').value;
   _authMsg('loginError','');_authMsg('loginSuccess','');
   if(!email.includes('@')){_authMsg('loginError',lang==='ar'?'أدخل بريداً إلكترونياً صحيحاً':'Enter a valid email address');return;}
-  if(!p||p.length<6){_authMsg('loginError',lang==='ar'?'كلمة المرور 6 أحرف على الأقل':'Password must be at least 6 characters');return;}
+  if(!p||p.length<8){_authMsg('loginError',lang==='ar'?'كلمة المرور 8 أحرف على الأقل':'Password must be at least 8 characters');return;}
   if(p!==c){_authMsg('loginError',lang==='ar'?'كلمتا المرور غير متطابقتين':'Passwords do not match');return;}
   const btn=document.getElementById('authBtn'); btn.disabled=true;
   try{
@@ -1939,6 +1953,7 @@ function loadProjectData(proj){
   actuals=Array.isArray(proj.actuals)?JSON.parse(JSON.stringify(proj.actuals)):[];
   if(proj.reforecastSettings) reforecastSettings=JSON.parse(JSON.stringify(proj.reforecastSettings));
   else reforecastSettings=defaultRF();
+  _scrubIds(actuals); _scrubIds(reforecastSettings); _scrubIds(projects); // security (2026-12-05e): ids are written into inline handlers
   reforecastMode=false;R2=null;
 }
 
@@ -2292,8 +2307,8 @@ function calcSalesDelay(k){
   const keep=projects.map(p=>KEYS.map(key=>p[key]));
   try{
     projects.forEach(p=>KEYS.forEach(key=>{
-      const a=rescaleSchedule(p[key]||[],nq);
-      p[key]=key==='salesSchedule'?Array(k).fill(0).concat(a):a.concat(Array(k).fill(0));
+      const a=key==='occupancySchedule'?occLevels(p[key],nq).slice():rescaleSchedule(p[key]||[],nq);
+      p[key]=(key==='salesSchedule'||key==='occupancySchedule')?Array(k).fill(0).concat(a):a.concat(Array(k).fill(0)); // sales and lease-up move later
     }));
     const fp=document.getElementById('fund_period_months'), fpv=(fp?parseFloat(fp.value):Number(D.fund_period_months))||Number(D.fund_period_months);
     return calcWith({fund_period_months:fpv+3*k});
@@ -2709,7 +2724,7 @@ function buildForm(){
       <div class="frow frow-2"><label>${F.rettAuto}</label><input type="number" id="proj_rett_pct" value="${P.rett_pct||0}" readonly></div>
       ${fldProj('rett_refund',F.rettRefund,P.rett_refund,activeProjectIdx,'select',[[0,F.no],[1,F.yes]])}
     </div>
-    <div class="sec"><div class="sec-t">${TX[lang].s[2]} - ${P.name||(lang==='ar'?'مشروع ':'Project ')+(activeProjectIdx+1)}</div>
+    <div class="sec"><div class="sec-t">${TX[lang].s[2]} - ${escH(P.name||(lang==='ar'?'مشروع ':'Project ')+(activeProjectIdx+1))}</div>
       <div class="frow frow-2"><label>${F.gfaAuto}</label><input type="number" id="proj_build_area" value="${P.build_area||0}" readonly></div>
       <div class="frow frow-2"><label>${F.costSqmAuto}</label><input type="number" id="proj_dev_cost_sqm" value="${P.dev_cost_sqm||0}" readonly></div>
       ${fldProj('dev_fee_pct',F.devFee,P.dev_fee_pct,activeProjectIdx)}
@@ -2725,7 +2740,7 @@ function buildForm(){
       ${fldProj('licensing_fee',F.licensingFee,P.licensing_fee,activeProjectIdx)}
       ${fldProj('con_period_months',F.conPeriod,P.con_period_months,activeProjectIdx)}
     </div>
-    ${String(P.strategy)!==String('lease')?`<div class="sec"><div class="sec-t">${TX[lang].s[4]} - ${P.name||(lang==='ar'?'مشروع ':'Project ')+(activeProjectIdx+1)}</div>
+    ${String(P.strategy)!==String('lease')?`<div class="sec"><div class="sec-t">${TX[lang].s[4]} - ${escH(P.name||(lang==='ar'?'مشروع ':'Project ')+(activeProjectIdx+1))}</div>
       <div class="frow frow-2"><label>${F.sellAreaAuto}</label><input type="number" id="proj_sell_area" value="${P.sell_area||0}" readonly></div>
       <div class="frow frow-2"><label>${F.salePriceAuto}</label><input type="number" id="proj_sale_price_sqm" value="${P.sale_price_sqm||0}" readonly></div>
       ${fldProj('wafi_pct',F.wafi,P.wafi_pct,activeProjectIdx)}
@@ -2942,7 +2957,6 @@ function buildSchedule(){
   // Project switcher for schedule tab
   const schProjTabs=projects.length>1?`<div class="proj-sub-tabs" style="margin-bottom:16px">${projects.map((proj,idx)=>`<button class="proj-sub-tab${idx===activeProjectIdx?' act':''}" onclick="activeProjectIdx=${idx};buildSchedule()">${escH(proj.name)}</button>`).join('')}</div>`:'';
   p.innerHTML=schProjTabs+`
-  <div style="margin-bottom:8px;font-family:'Manrope',system-ui;font-size:1.1rem;font-weight:700;color:var(--primary);letter-spacing:.03em"${lang==='ar'?' dir="rtl"':''}>${lang==='ar'?'مكونات التطوير':'Construction Components'}</div>
   `+buildConTable()+`
   <div class="sch-wrap"><h3>${tl.schConDist}</h3>
   <table class="sch-tbl"><thead><tr><th>${schHdr}</th>${qlabels.map(q=>`<th>${q}</th>`).join('')}<th>${schTot}</th></tr></thead>
@@ -5234,8 +5248,7 @@ function _importConfirm(){
 // Load SheetJS from CDN if not already loaded
 function _importLoadSheetJS(cb){
   if(window.XLSX){cb();return;}
-  const s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  const s=_sriScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
   s.onload=cb;
   s.onerror=()=>alert('Failed to load Excel parser. Check internet connection.');
   document.head.appendChild(s);
@@ -5887,7 +5900,7 @@ function _rfNorm(){const d=defaultRF();for(const k in d) if(reforecastSettings[k
 // shifts schedules, adds one-off items or overrides assumptions, and only while it is running.
 // ═══════════════════════════════════════════════════════════════════════════════════════
 var _SKETCH=null; // set only while a sketch runs
-const BUILD='2026-12-05d';
+const BUILD='2026-12-05e';
 (function(){const e=document.querySelector('.footer .build');if(e)e.textContent='· build '+BUILD;})(); // footer label always shows BUILD
 const SK_LINES=[['equity','Equity injection (cash)','ضخ رأس المال (نقد)'],['land','Land price','سعر الأرض'],['brokerage','Brokerage','السعي'],['rett','RETT','ضريبة التصرفات'],['fund_setup','Fund setup','تأسيس الصندوق'],['spv','SPV setup','تأسيس الشركة'],['fin_advisor','Financial advisor','المستشار المالي'],['arr_fee','Arrangement fee','رسوم الترتيب'],['bank_mgmt','Bank management fee','رسوم إدارة البنك'],['custody','Custody','الحفظ'],['auditor','Auditor','المحاسب القانوني'],['sharia','Sharia committee','الهيئة الشرعية'],['engineering','Engineering consultant','الاستشاري الهندسي'],['board','Board compensation','مكافآت المجلس'],['base_con','Base construction','تكاليف البناء'],['dev_fee','Developer fee','رسوم التطوير'],['contingency','Contingency','احتياطي الطوارئ'],['design','Design fee','رسوم التصميم'],['supervision','Supervision fee','رسوم الإشراف'],['licensing','Licensing fee','رسوم الترخيص'],['insurance','Insurance','التأمين'],['marketing','Marketing','التسويق'],['revenue','Sales revenue','إيرادات المبيعات']];
 const SK_SCHED={base_con:'schBaseCon',dev_fee:'schDevFee',contingency:'schContingency',design:'schDesign',supervision:'schSupervision',licensing:'schLicensing',insurance:'schInsurance',marketing:'schMarketing',revenue:'salesSchedule'};
@@ -5941,7 +5954,13 @@ const SK_EXAMPLES=[
   return { debt, equity: s.shortfall - debt };
 };`}];
 // compile a script into a rules object inside a sandbox: strict mode, globals shadowed, numbers only
+// Security (2026-12-05e): a script runs only after this browser's user has pressed Run on that exact text (or added an example).
+// Scripts arriving inside a shared or live-shared project, a study link or the AI reply are not run until then.
+function _skHash(code){let h=5381;const t=String(code||'').trim();for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)+'_'+t.length;}
+function _skTrustList(){try{return JSON.parse(localStorage.getItem('mizan_sk_trust')||'[]');}catch(e){return [];}}
+function skTrustCode(code){if(!code||!code.trim())return;const l=_skTrustList(),h=_skHash(code);if(!l.includes(h)){l.push(h);try{localStorage.setItem('mizan_sk_trust',JSON.stringify(l.slice(-500)));}catch(e){}}}
 function skCompileScript(code){if(!code||!code.trim())return null;
+  if(!_skTrustList().includes(_skHash(code)))throw new Error(lang==='ar'?'قاعدة لم تُشغَّل في هذا المتصفح بعد: افتح «مسودة» وراجعها ثم اضغط «تشغيل».':'rule not yet run in this browser: open Sketch, review it and press Run.');
   const banned=code.match(/\b(eval|Function|constructor|__proto__|prototype|globalThis|window|document|fetch|XMLHttpRequest|import|require|localStorage|sessionStorage|indexedDB|navigator|location|supabase|setTimeout|setInterval|with)\b/);if(banned)throw new Error('not allowed in a rule: '+banned[1]);
   const shadow=['window','document','globalThis','self','top','parent','frames','fetch','XMLHttpRequest','WebSocket','localStorage','sessionStorage','indexedDB','navigator','location','history','supabase','sb','R','R2','D','projects','actuals','reforecastSettings','setTimeout','setInterval','importScripts','alert','confirm','prompt','console'];
   const fn=new Function(...shadow,'"use strict";const rules={};\n'+code+'\nreturn rules;');return fn(...shadow.map(()=>undefined));}
@@ -6003,10 +6022,10 @@ function skRmAdj(i){const sk=skCur();if(!sk)return;sk.adjustments.splice(i,1);sk
 function skAdj(i,k,v){const sk=skCur();if(!sk)return;const a=sk.adjustments[i];if(!a)return;if(k==='weights'){a.weights=String(v).split(/[,\s]+/).filter(x=>x!=='').map(Number);}else if(k==='tranches'){const [n,e,f]=String(v).split(',').map(Number);a.weights=skTranches(n||1,e||1,(f||1)-1,R?R.nq:8);}else a[k]=v;
   if(k==='key'||k==='value'){sk.overrides={};sk.adjustments.filter(x=>x.type==='override'&&x.key).forEach(x=>{sk.overrides[x.key]=Number(x.value);});}
   skRes=null;if(k==='line'||k==='type'||k==='tranches')renderSketch();}
-function skRun(){const sk=skCur();if(!sk)return;const ta=document.getElementById('skScript');if(ta)sk.script=ta.value;skRes=sketchRun(sk);renderSketch();}
+function skRun(){const sk=skCur();if(!sk)return;const ta=document.getElementById('skScript');if(ta)sk.script=ta.value;skTrustCode(sk.script);skRes=sketchRun(sk);renderSketch();}
 function skUseExample(i){const sk=skCur();if(!sk)return;const e=SK_EXAMPLES[i];sk.script=(sk.script&&sk.script.trim()?sk.script.trim()+'\n\n':'')+e.script;if(!sk.text)sk.text=e.text;skRes=null;renderSketch();}
 // AI: the idea → rules, through the Supabase Edge Function 'sketch-ai' (holds the API key; never called from here with a key)
-function skAiUrl(){try{const u=localStorage.getItem('sketchAiUrl');if(u)return u;}catch(e){}return (typeof SUPABASE_URL!=='undefined'&&SUPABASE_URL)?SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/sketch-ai':'';}
+function skAiUrl(){return (typeof SUPABASE_URL!=='undefined'&&SUPABASE_URL)?SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/sketch-ai':'';}
 async function skAi(){if(isPublic()){alert(lang==='ar'?'المساعد الذكي متاح للحسابات المسجلة فقط.':'The AI assistant is available to signed-in accounts only.');return;}const sk=skCur();if(!sk)return;const ar=lang==='ar';const ta=document.querySelector('#p-sketch textarea.ops-mini');if(ta&&!ta.id)sk.text=ta.value;const idea=(sk.text||'').trim();if(!idea){alert(ar?'اكتب الفكرة أولاً في مربع الوصف.':'Describe the idea in the text box first.');return;}
   const url=skAiUrl();if(!url){alert(ar?'لم يُضبط عنوان خدمة الذكاء الاصطناعي.':'The AI service URL is not configured.');return;}
   let token='';try{const {data}=await sb.auth.getSession();token=data&&data.session?data.session.access_token:'';}catch(e){}
@@ -6015,7 +6034,7 @@ async function skAi(){if(isPublic()){alert(lang==='ar'?'المساعد الذك�
   try{const A=R?R.A:D;const ctx={nq:R?R.nq:0,fund_period_months:A.fund_period_months,equity:A.equity,facility:R?sumA(R.drawdowns):0,totalCost:R?R.totalCost:0,gdv:R?R.tRev:0,mgmt_fee_mode:A.mgmt_fee_mode,lines:SK_LINES.map(x=>x[0]),api:SK_LAB_DOC,existingScript:sk.script||''};
     const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':(typeof SUPABASE_ANON_KEY!=='undefined'?SUPABASE_ANON_KEY:'')},body:JSON.stringify({idea,context:ctx,lang})});
     const j=await res.json().catch(()=>({}));if(!res.ok||j.error)throw new Error(j.error||('HTTP '+res.status));
-    if(j.script){try{skCompileScript(j.script);}catch(e){throw new Error((ar?'القاعدة المقترحة لا تُصرَّف: ':'The proposed rule does not compile: ')+e.message);}}
+    if(j.script){try{new Function('"use strict";const rules={};\n'+j.script+'\nreturn rules;');}catch(e){ /* syntax check only: the proposal runs after the user presses Run */throw new Error((ar?'القاعدة المقترحة لا تُصرَّف: ':'The proposed rule does not compile: ')+e.message);}}
     sk.script=j.script||'';sk.aiNote=j.description||'';sk.aiCannot=j.cannot||[];skRes=null;}
   catch(e){alert((ar?'تعذّر الاتصال بخدمة الذكاء الاصطناعي: ':'AI service failed: ')+(e.message||e));}
   finally{docBusy(false);renderSketch();}}
@@ -6510,7 +6529,8 @@ function cxExport(){
   const nm=(document.getElementById('projSelect')?.selectedOptions[0]?.textContent||'').trim();
   for(const p of actuals){if(p.include===false)continue;const c=ACT_CATS.find(x=>x.key===p.category);if(!c||c.group!=='cost')continue;const k=contractOf(p),b=cb(p.category,p.quarter);
     rows.push([p.date||'','Q'+(p.quarter+1),p.payee||'',k?k.vendor:'',etypeLabel(etypeOf(p.category)),_actCatLabel(p.category),p.component||'',(p.notes||'').replace(/\s+/g,' '),p.invoiceRef||'',Math.round(b),Math.round(p.amount),Math.round(p.amount-b),nm]);}
-  const csv='﻿'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const _cell=x=>{let v=String(x);if(typeof x==='string'&&/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}; // spreadsheet formula injection: text starting = + - @ stays text
+  const csv='﻿'+rows.map(r=>r.map(_cell).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='expenses.csv';a.click();
 }
 // Sales: per sales component — sold area, achieved price, unsold price, pace, start quarter → drives revenue component override + revenue phasing
@@ -6707,7 +6727,7 @@ function opsVat(){
   <div class="ops-card"><h3>${ar?'يحتاج إجراء':'Needs action'}<span>${al.length}</span></h3><div class="ops-alerts">${al.length?al.map(a=>`<div class="ops-al"><span class="dot ${a[0]}"></span><div>${escH(a[1])}</div></div>`).join(''):`<p class="ops-muted">${ot('nothing')}</p>`}</div><p class="ops-muted" style="font-size:.76rem;margin-top:10px">${ar?'التنبيهات: طلب لم يُقدَّم بعد شهر من نهاية الربع، استرداد متأخر عن الموعد المتوقع، فواتير مرفوضة تحتاج إجراء، ضريبة مخرجات مستحقة. فترة الاسترداد المتوقعة تُضبط في دراسة الجدوى ← فترة الاسترداد الضريبي (اضبطها على 3 أشهر لهذا الصندوق).':'Alerts: claim not filed a month after quarter end, refund overdue vs expected, rejected invoices needing action, output VAT payable. The expected refund period is the fund assumption in Feasibility → VAT refund period (set it to 3 months for this fund).'}</p></div></div>`;
   const st={recording:[ar?'قيد التسجيل':'recording',''],to_submit:[ar?'جاهز للتقديم':'ready to submit','warn'],submitted:[ar?'مُقدَّم — بانتظار المراجعة':'submitted — awaiting review',''],reviewed:[ar?'تمت المراجعة':'reviewed','warn'],accepted:[ar?'مقبول — بانتظار الاستلام':'accepted — awaiting refund',''],refunded:[ar?'مُستَرَد':'refunded','good'],rejected:[ar?'مرفوض':'rejected','bad']};
   const btn=(l,fn)=>`<button class="ops-close" style="padding:4px 10px;font-size:.74rem" onclick="${fn}">${l}</button>`;
-  for(const x of [...qs].reverse()){const s=x.sub,open=opsCostF.open['vq:'+x.q]===true,files=s?['summary','review','notice'].filter(k=>s.files&&s.files[k]).map(k=>`<a class="ops-link" onclick="docOpen('${s.files[k]}')">${{summary:ar?'الملخص':'summary',review:ar?'المراجعة':'review',notice:ar?'الإشعار':'notice'}[k]}</a>`).join(' · '):'';
+  for(const x of [...qs].reverse()){const s=x.sub,open=opsCostF.open['vq:'+x.q]===true,files=s?['summary','review','notice'].filter(k=>s.files&&s.files[k]).map(k=>`<a class="ops-link" data-f="${escH(s.files[k])}" onclick="docOpen(this.dataset.f)">${{summary:ar?'الملخص':'summary',review:ar?'المراجعة':'review',notice:ar?'الإشعار':'notice'}[k]}</a>`).join(' · '):'';
     const step=(n,title,val,sub,cls,action)=>`<div class="vq-step ${x.step>n?'done':x.step===n?'cur':''} ${cls||''}"><i>${n}</i><small>${title}</small><b>${val}</b><span>${sub||''}</span>${action||''}</div>`;
     h+=`<div class="ops-card vq" style="margin-bottom:12px"><div class="vq-head"><div><a class="cx-tg" onclick="cxToggle('vq:${x.q}')">${open?'▾':'▸'}</a><b>${qLabel(x.q)}</b> <small class="ops-muted">${fmtDateS(qStartDate(x.q))} → ${fmtDateS(qEndDate(x.q))}${x.q>=cut?' · '+ot('forecast'):''}${s&&s.ref?' · '+escH(s.ref):''}</small></div><div><span class="ops-pill ${st[x.status][1]}">${st[x.status][0]}</span> ${files}</div></div>
       <div class="vq-steps">
@@ -6991,7 +7011,12 @@ function invoices(){_rfNorm();if(!Array.isArray(reforecastSettings.invoices))ref
 function submissions(){_rfNorm();if(!Array.isArray(reforecastSettings.submissions))reforecastSettings.submissions=[];return reforecastSettings.submissions;}
 function invoiceById(id){return invoices().find(i=>i.id===id)||null;}
 const _libs={};
-function loadLib(name,url,test){return new Promise((res,rej)=>{if(test())return res();if(_libs[name])return _libs[name].then(res,rej);_libs[name]=new Promise((r2,j2)=>{const s=document.createElement('script');s.src=url;s.onload=()=>r2();s.onerror=()=>j2(new Error('cannot load '+name));document.head.appendChild(s);});_libs[name].then(res,rej);});}
+// Third-party scripts loaded on demand, pinned with Subresource Integrity (2026-12-05e): a changed file on the CDN is refused.
+const LIB_SRI={'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js':'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e',
+  'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js':'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx',
+  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js':'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'};
+function _sriScript(url){const s=document.createElement('script');s.src=url;if(LIB_SRI[url]){s.integrity=LIB_SRI[url];s.crossOrigin='anonymous';}return s;}
+function loadLib(name,url,test){return new Promise((res,rej)=>{if(test())return res();if(_libs[name])return _libs[name].then(res,rej);_libs[name]=new Promise((r2,j2)=>{const s=_sriScript(url);s.onload=()=>r2();s.onerror=()=>j2(new Error('cannot load '+name));document.head.appendChild(s);});_libs[name].then(res,rej);});}
 async function libPdf(){await loadLib('pdfjs','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
 async function libQR(){await loadLib('jsqr','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',()=>!!window.jsQR);}
 async function libXlsx(){await loadLib('xlsx','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>!!window.XLSX);}
@@ -7002,7 +7027,7 @@ async function readDoc(file){
   if(/\.(png|jpe?g|webp)$/i.test(file.name)||/^image\//.test(file.type)){
     const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(file);});
     const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);out.pages.push({lines:[],canvas:c});return out;}
-  await libPdf();const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  await libPdf();const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
   for(let n=1;n<=Math.min(pdf.numPages,6);n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();
     const rows={};for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3)*3;(rows[y]=rows[y]||[]).push({x:it.transform[4],s:it.str});}
     const lines=Object.keys(rows).map(Number).sort((a,b)=>b-a).map(y=>rows[y].sort((a,b)=>a.x-b.x).map(o=>o.s).join(' ').replace(/\s+/g,' ').trim());
@@ -7090,7 +7115,7 @@ async function docStore(file,kind,id){
   try{const {error}=await sb.storage.from('docs').upload(path,file,{upsert:true});if(error)throw error;return {path,note:''};}
   catch(e){return {path:null,note:(lang==='ar'?'لم يُحفظ الملف: ':'file not stored: ')+(e.message||e)+(/bucket|not found/i.test(e.message||'')?(lang==='ar'?' — شغّل supabase/storage.sql':' — run supabase/storage.sql'):'')};}
 }
-async function docOpen(path){if(!path||!sb)return;try{const {data,error}=await sb.storage.from('docs').createSignedUrl(path,300);if(error)throw error;window.open(data.signedUrl,'_blank');}catch(e){alert((lang==='ar'?'تعذّر فتح الملف: ':'Cannot open file: ')+(e.message||e));}}
+async function docOpen(path){if(!path||!sb)return;try{const {data,error}=await sb.storage.from('docs').createSignedUrl(path,300);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(e){alert((lang==='ar'?'تعذّر فتح الملف: ':'Cannot open file: ')+(e.message||e));}}
 
 // ---- modal with a form ----
 function docModal(title,body,onOk,okLabel){let el=document.getElementById('bkPop');if(el)el.remove();el=document.createElement('div');el.id='bkPop';el.className='bk-pop';document.body.appendChild(el);
@@ -7204,7 +7229,7 @@ function _hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
 
 // ---- Al Rajhi corporate statement (text PDF): running balance · credit · debit · description · YYMMDD · hijri ----
 async function parseRajhiStatement(file){
-  await libPdf();const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  await libPdf();const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
   const rows=[];let iban='',holder='',period='';
   for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();
     const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({x:i.transform[4],y:Math.round(i.transform[5]),s:i.str.trim()}));
@@ -7268,7 +7293,7 @@ async function parseXlsxStatement(file){
   return {bank,iban,acctNo,holder:holder||file.name,period,opening,closing,lines,sumC,sumD,ok,totals};
 }
 // ---- shared: pdf.js text items per page (x,y,s) ----
-async function _pdfItems(file){await libPdf();const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;const pages=[];
+async function _pdfItems(file){await libPdf();const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;const pages=[];
   for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();pages.push(tc.items.map(i=>({x:Math.round(i.transform[4]),y:Math.round(i.transform[5]),s:(i.str||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ue000-\uf8ff]/g,'').trim()})).filter(i=>i.s));}
   return pages;}
 function _pdfRowsOf(items){const ys={};items.forEach(i=>{const k=Math.round(i.y/2)*2;(ys[k]=ys[k]||[]).push(i);});return Object.keys(ys).map(Number).sort((a,b)=>b-a).map(y=>{const toks=ys[y].sort((a,b)=>a.x-b.x);return {y,toks,txt:toks.map(t=>t.s).join(' ')};});}
@@ -9059,6 +9084,9 @@ function dlExcel(){
 // =============================================
 // Rescale a schedule array (percentages) from oldN quarters to newN quarters
 // Uses proportional time-overlap redistribution so totals are preserved
+// Occupancy is a level (% let), not a share of a total: resampling to another term repeats levels, it does not rescale them.
+// Same rule as the form's resize (buildSchedule). Identity when the length already matches.
+function occLevels(arr,n){const o=arr||[],m=o.length;if(m===n) return o;if(!m) return Array(n).fill(0);return Array.from({length:n},(_,i)=>o[Math.min(m-1,Math.floor(i*m/n))]||0);}
 function rescaleSchedule(arr,newN){
   const oldN=arr.length;
   if(oldN===newN) return arr.slice();
@@ -9152,7 +9180,7 @@ function calcWith(overrides){
 
       if(P.strategy==='lease'){
         // Lease: occupancy from schedule, rent with escalator, OpEx
-        const occPct=(P.occupancySchedule&&P.occupancySchedule[qi])||0;
+        const occPct=occLevels(P.occupancySchedule,nq)[qi]||0; // a longer or shorter term (Sensitivity fund period) keeps the occupancy level, not a share
         if(occPct>0){
           const yearIdx=Math.floor(qi/4);
           const escalatedRent=(P.rent_per_sqm||0)*Math.pow(1+pct(P.rent_escalator_pct||0),yearIdx);
@@ -9170,7 +9198,7 @@ function calcWith(overrides){
         }
         // Exit disposition in last quarter
         if(qi===nq-1){
-          const lastOcc=(P.occupancySchedule&&P.occupancySchedule[nq-1])||0;
+          const lastOcc=occLevels(P.occupancySchedule,nq)[nq-1]||0;
           const lastYear=Math.floor((nq-1)/4);
           const exitRent=(P.rent_per_sqm||0)*Math.pow(1+pct(P.rent_escalator_pct||0),lastYear);
           const stabilizedEGI=(P.leasable_area||0)*exitRent*(lastOcc/100);
