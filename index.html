@@ -82,7 +82,16 @@ body{font-family:'Manrope',system-ui,-apple-system,sans-serif;background:var(--s
 .login-footer{margin-top:32px;padding-top:20px;border-top:1px solid rgba(27,28,25,.06);font-size:.82rem;color:var(--on-surface-vl);text-align:center}
 .login-footer a{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:none}
 /* ═══ PUBLIC MODE (build 2026-12-05b) ═══ */
-.login-btn.login-btn-alt{background:transparent;color:var(--primary);border:1.5px solid var(--primary);margin-top:0}
+.login-btn.login-btn-alt{background:transparent!important;color:var(--primary);border:1.5px solid var(--primary)}
+.login-public{position:relative;text-align:center;margin-bottom:6px}.login-public h2{margin:4px 0 6px}.login-public p{font-size:.86rem;color:var(--on-surface-v);margin:0 0 14px}
+.login-lang{position:absolute;top:-6px;inset-inline-end:0;font-size:.78rem;padding:4px 10px}
+.login-or{display:flex;align-items:center;gap:10px;margin:22px 0 14px;font-size:.76rem;color:var(--on-surface-vl)}.login-or::before,.login-or::after{content:'';flex:1;border-top:1px solid rgba(27,28,25,.12)}
+.stale-bar{display:none;align-items:center;justify-content:center;gap:12px;background:#fff6e5;border:1px solid #f3d9a4;border-radius:10px;padding:8px 14px;margin:8px 24px 0;font-size:.86rem}.stale-bar.on{display:flex}
+.stale-bar button,.pub-note button{border:none;border-radius:999px;padding:6px 14px;background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+.pub-note{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eef6f2;border:1px solid #cfe5da;border-radius:10px;padding:8px 14px;margin:8px 24px 0;font-size:.86rem}
+.pub-note button.x{background:transparent;color:var(--primary);padding:4px 8px}
+.mz-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f4d3f;color:#fff;padding:10px 18px;border-radius:999px;font-size:.86rem;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:90vw}
+.shortfall{background:#fdecea;border:1px solid #f5c2c0;color:#8a1c1c;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:.88rem}
 body.pub #btnProjHist,body.pub #btnAcct,body.pub .baseline-bar,body.pub .sk-ai,body:not(.pub) .pub-only{display:none!important}
 #shareOverlay.study-mode #shareProjHead,#shareOverlay.study-mode #shareProjList,#shareOverlay.study-mode .share-toggle-row,#shareOverlay.study-mode #btnGenLink,#shareOverlay.study-mode #btnStopLive{display:none!important}
 .disc-box p{font-size:.9rem;line-height:1.6;margin:0 0 10px}
@@ -1091,7 +1100,14 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
   </div>
   <div class="login-form-side">
     <div class="login-box">
-      <div class="login-logo">RF</div>
+      <div class="login-public">
+        <button class="btn-lang login-lang" data-no-i18n onclick="toggleLang()">العربية</button>
+        <h2 id="pubTitle">Mizan</h2>
+        <p id="pubSub">Free feasibility studies for real-estate projects and funds: cash flow, debt, IRR, Summary and Excel.</p>
+        <button class="login-btn" id="guestLink" onclick="enterGuestMode()">Start a free feasibility study</button>
+        <div style="font-size:.78rem;color:var(--on-surface-vl);margin-top:8px" id="guestHint">No sign-in needed. Your studies stay in this browser.</div>
+      </div>
+      <div class="login-or" id="loginOr">Fund accounts (by invitation)</div>
       <h2 id="authTitle">Welcome Back</h2>
       <p id="authSubtitle">Sign in to access your projects</p>
       <div class="login-field"><label>Email</label><input type="email" id="loginUser" placeholder="your@email.com" autocomplete="username"></div>
@@ -1105,14 +1121,10 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
         <div class="login-field" id="resetConfirmField" style="display:none"><label>Confirm New Password</label><input type="password" id="resetConfirm" placeholder="Confirm new password" autocomplete="new-password"></div>
       </div>
       <div class="login-remember"><label><input type="checkbox" id="rememberMe"> <span id="rememberLabel">Remember me</span></label><a id="forgotLink" onclick="showForgotPassword()" style="font-size:.82rem;color:var(--primary);cursor:pointer;text-decoration:none;font-weight:600">Forgot Password?</a></div>
-      <button class="login-btn" id="authBtn" onclick="doLogin()">Sign In</button>
+      <button class="login-btn login-btn-alt" id="authBtn" onclick="doLogin()">Sign In</button>
       <div class="login-error" id="loginError"></div>
       <div class="login-success" id="loginSuccess">Account created! You can now sign in.</div>
       <div class="login-toggle" id="authToggle" data-no-i18n>Access is by invitation only — ask your administrator for an account.</div>
-      <div class="login-footer">
-        <button class="login-btn login-btn-alt" id="guestLink" onclick="enterGuestMode()">Start a free feasibility study</button>
-        <div style="font-size:.76rem;color:var(--on-surface-vl);margin-top:8px" id="guestHint">No sign-in needed. Your studies stay in this browser.</div>
-      </div>
     </div>
   </div>
 </div>
@@ -1183,6 +1195,8 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
 </div>
 <div class="project-bar" id="projectBar"><label id="projLbl">Project:</label><select id="projSelect" data-no-i18n onchange="loadProject()"></select><button class="proj-save" id="btnProjSave" onclick="saveProject()"><i class="ic" data-ico="save"></i> Save</button><button class="proj-new" id="btnProjNew" onclick="newProject()"><i class="ic" data-ico="plus"></i> New</button><button class="proj-del" id="btnProjDel" onclick="deleteProject()"><i class="ic" data-ico="trash"></i> Delete</button><button class="proj-new" id="btnProjHist" onclick="showVersions()" title="Saved versions" aria-label="Saved versions"><i class="ic" data-ico="history"></i></button><button class="proj-new pub-only" id="btnStudyDl" onclick="studyDownload()"><i class="ic" data-ico="download"></i> Download</button><button class="proj-new pub-only" id="btnStudyOpen" onclick="document.getElementById('studyFile').click()"><i class="ic" data-ico="upload"></i> Open</button><input type="file" id="studyFile" accept=".mizan,application/json" style="display:none" onchange="studyOpenFile(this)"><button class="proj-share" id="btnProjShare" onclick="openShareModal()"><i class="ic" data-ico="link"></i> Share</button><button class="btn-calc" id="btnCalcTop" onclick="calculate()">Calculate</button><button class="btn-calc" id="btnReforecast" onclick="toggleReforecast()" style="background:#0d6efd;display:none"><i class="ic" data-ico="refresh"></i> Reforecast</button></div>
 <nav class="tabs" id="tabNav"></nav>
+<div class="pub-note pub-only" id="pubNote" style="display:none"></div>
+<div class="stale-bar" id="staleBar"></div>
 <main class="main">
   <div class="pnl act" id="p-assumptions"></div>
   <div class="pnl" id="p-schedule"></div>
@@ -1203,7 +1217,7 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
   <div id="reforecastPanel" style="display:none"></div>
 </main>
 <div class="ops-drawer" id="opsDrawer"><div class="ops-drawer-head"><span class="ops-drawer-ttl"><span class="ops-drawer-ic"><i class="ic" data-ico="card"></i></span><span class="ops-drawer-name">Payments</span></span><button class="act-btn act-btn-add" onclick="closePaymentsDrawer()">Done</button></div><div class="ops-drawer-body"></div></div>
-<div class="footer">Built for <span>Real Estate Fund Managers</span> in the Kingdom of Saudi Arabia &middot; All calculations are estimates for planning purposes only <span class="build" data-no-i18n title="build">· build</span><span class="disc" id="discFoot" data-no-i18n></span></div>
+<div class="footer">Built for <span>Real Estate Fund Managers</span> in the Kingdom of Saudi Arabia <span class="build" data-no-i18n title="build">· build</span><span class="disc" id="discFoot" data-no-i18n></span></div>
 </div><!-- end appMain -->
 
 <script>
@@ -1258,7 +1272,7 @@ function enterGuestMode(){
   if(badge) badge.innerHTML=ico('user')+' '+(lang==='ar'?'زائر':'Guest');
   const acctBtn=document.getElementById('btnAcct'); if(acctBtn) acctBtn.style.display='none';
   _guestProjList();
-  buildTabs(); updateProjectBar();
+  buildTabs(); updateProjectBar(); _refreshPubNote();
   showDisclaimer();
 }
 
@@ -2113,13 +2127,36 @@ function _guestProjList(selName){
     (names.length?'<optgroup label="'+(lang==='ar'?'دراساتي في هذا المتصفح':'My studies in this browser')+'">'+names.map(n=>'<option value="local:'+escH(n)+'">'+escH(n)+'</option>').join('')+'</optgroup>':'');
   if(selName) sel.value='local:'+selName;
 }
-function guestSaveStudy(){
-  const sel=document.getElementById('projSelect'), cur=(sel&&sel.value.startsWith('local:'))?sel.value.slice(6):'';
-  const nm=prompt(lang==='ar'?'احفظ الدراسة في هذا المتصفح باسم:':'Save this study in this browser as:',cur||D.fund_name||'Study'); if(nm==null) return;
-  const name=String(nm).replace(/[<>]/g,'').trim().slice(0,80); if(!name||isUnsafeKey(name)) return;
+function _curStudyName(){const sel=document.getElementById('projSelect');return (sel&&sel.value.startsWith('local:'))?sel.value.slice(6):'';}
+function _askStudyName(def){
+  const nm=prompt(lang==='ar'?'احفظ الدراسة في هذا المتصفح باسم:':'Save this study in this browser as:',def||D.fund_name||'Study'); if(nm==null) return null;
+  const name=String(nm).replace(/[<>]/g,'').trim().slice(0,80); return (!name||isUnsafeKey(name))?null:name;
+}
+function guestSaveStudy(nameGiven){
+  const cur=_curStudyName(), name=nameGiven||_askStudyName(cur); if(!name) return false;
   const s=_studies();
-  if(s[name]&&name!==cur&&!confirm(lang==='ar'?'توجد دراسة بالاسم "'+name+'". استبدالها؟':'A study named "'+name+'" exists. Replace it?')) return;
-  s[name]=_studyNow(); if(_putStudies(s)) _guestProjList(name);
+  if(s[name]&&name!==cur&&!confirm(lang==='ar'?'توجد دراسة بالاسم "'+name+'". استبدالها؟':'A study named "'+name+'" exists. Replace it?')) return false;
+  s[name]=_studyNow(); if(!_putStudies(s)) return false;
+  _guestProjList(name);
+  mzToast(lang==='ar'?'حُفظت في هذا المتصفح. مسح بيانات المتصفح يحذفها — استخدم «تنزيل ملف» للاحتفاظ بنسخة.':'Saved in this browser. Clearing browser data removes it — use Download file to keep a copy.');
+  return true;
+}
+function mzToast(msg){const o=document.querySelector('.mz-toast'); if(o) o.remove(); const t=document.createElement('div'); t.className='mz-toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),4500);}
+// ── results out of date (2026-12-05c): any edit after Calculate shows a strip until the next Calculate ──
+let _stale=false;
+function _markFresh(){_stale=false;const b=document.getElementById('staleBar');if(b)b.classList.remove('on');}
+function _markStale(){
+  if(!R||_stale) return; _stale=true; const b=document.getElementById('staleBar'); if(!b) return;
+  const ar=lang==='ar'; b.innerHTML=`<span>${ar?'غيّرت مدخلاً — النتائج لم تُحدَّث بعد.':'You changed an input — the results are out of date.'}</span><button onclick="calculate()">${ar?'احسب':'Calculate'}</button>`; b.classList.add('on');
+}
+document.addEventListener('change',e=>{const t=e.target; if(t&&t.closest&&t.closest('#p-assumptions,#p-schedule')) _markStale();},true);
+// ── first-use note for public visitors ──
+function _refreshPubNote(){
+  const n=document.getElementById('pubNote'); if(!n) return; let off=false; try{off=localStorage.getItem('mizan_note_off')==='1';}catch(e){}
+  if(!isGuest||off){n.style.display='none';return;}
+  const ar=lang==='ar';
+  n.innerHTML=`<span>${ar?'هذه دراسة مثال: صندوق تطوير وبيع لمدة 24 شهراً. غيّر أي مدخل، ثم اضغط «احسب»، ثم «حفظ».':'This is an example study: a 24-month develop-and-sell fund. Change any input, press Calculate, then Save.'}</span><button class="x" onclick="try{localStorage.setItem('mizan_note_off','1')}catch(e){};_refreshPubNote()" aria-label="Close">${ico('close')}</button>`;
+  n.style.display='';
 }
 function guestDeleteStudy(){
   const sel=document.getElementById('projSelect'); const v=sel&&sel.value;
@@ -2128,9 +2165,10 @@ function guestDeleteStudy(){
   const s=_studies(); delete s[name]; if(_putStudies(s)) _guestProjList();
 }
 function studyDownload(){
-  const st=_studyNow(), nm=String(D.fund_name||'study').replace(/[\\/:*?"<>|]+/g,'_').trim()||'study';
+  const st=_studyNow(), nm=String(_curStudyName()||D.fund_name||'study').replace(/[\\/:*?"<>|]+/g,'_').trim()||'study';
   const url=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));
   const a=document.createElement('a'); a.href=url; a.download=nm+'.mizan'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  mzToast(lang==='ar'?'نُزّل ملف الدراسة (.mizan). افتحه لاحقاً بزر «فتح ملف».':'Study file (.mizan) downloaded. Open it later with Open file.');
 }
 function studyOpenFile(inp){
   const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
@@ -2143,13 +2181,13 @@ function studyOpenFile(inp){
 }
 // ── read-only study link ──
 function studyLink(){
-  const payload={mizan:1,v:3,fund:stripDefaults(D,defaultD),projects:JSON.parse(JSON.stringify(projects)),activeProjectIdx};
+  const payload={mizan:1,v:3,fund:stripDefaults(D,defaultD),projects:JSON.parse(JSON.stringify(projects)),activeProjectIdx,savedAt:new Date().toISOString(),build:BUILD,lang};
   return location.origin+location.pathname+'#study='+compressStr(JSON.stringify(payload));
 }
 function openStudyShare(){
   const ar=lang==='ar', ov=document.getElementById('shareOverlay'); ov.classList.add('study-mode');
   document.getElementById('shareTitle').textContent=ar?'مشاركة نسخة للقراءة فقط':'Share a read-only copy';
-  document.getElementById('shareDesc').textContent=ar?'يحمل الرابط هذه الدراسة بعد علامة #، ولا يُخزَّن على أي خادم. يراها المستلم للقراءة فقط ويمكنه نسخها إلى متصفحه.':'The link carries this study after the # sign and is not stored on any server. The recipient sees it read-only and can copy it into their own browser.';
+  document.getElementById('shareDesc').textContent=ar?'أي شخص يفتح هذا الرابط يرى الدراسة للقراءة فقط، ويمكنه نسخها لنفسه. الدراسة داخل الرابط نفسه ولا تُحفظ على أي خادم.':'Anyone who opens this link sees the study read-only and can copy it for themselves. The study is inside the link itself; nothing is stored on a server.';
   const la=document.getElementById('shareLinkArea'); la.textContent=studyLink(); la.style.display='block';
   const cb=document.getElementById('btnCopyLink'); cb.textContent=TX[lang].shareCopyLink||'Copy Link'; cb.style.display='';
   ov.querySelector('.btn-share-close:last-child').textContent=TX[lang].shareClose||'Close';
@@ -2158,7 +2196,8 @@ function openStudyShare(){
 function _studyBanner(){
   const ar=lang==='ar', el=id=>document.getElementById(id);
   el('sharedBadge').textContent=ar?'صُنع بميزان':'Made with Mizan';
-  el('sharedMsg').textContent=ar?'دراسة مشتركة عبر رابط — للقراءة فقط':'Study shared by link — read-only';
+  const p=window.__studyLink||{}, dt=p.savedAt?new Date(p.savedAt):null, ds=dt&&!isNaN(dt)?dt.toLocaleDateString(ar?'ar-SA-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  el('sharedMsg').textContent=(ar?'دراسة مشتركة عبر رابط — للقراءة فقط':'Study shared by link — read-only')+(ds?(ar?' · أُعدّت في ':' · prepared ')+ds:'')+(p.build&&p.build!==BUILD?(ar?' · أُعيد حسابها بالإصدار ':' · recalculated with build ')+BUILD:'');
   const b=el('sharedExitBtn'); b.textContent=ar?'انسخ هذه الدراسة':'Copy this study'; b.onclick=copyStudyToMine;
 }
 function openStudyLink(p){
@@ -2172,12 +2211,19 @@ function openStudyLink(p){
   return true;
 }
 function copyStudyToMine(){
+  const name=_askStudyName(D.fund_name); if(!name) return; // cancelled: stay in the shared view
   window.__studyLink=null; isSharedView=false; sharedReadOnly=false;
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   document.getElementById('sharedBanner').style.display='none';
   const b=document.getElementById('sharedExitBtn'); if(b) b.onclick=exitSharedView;
   ['btnProjNew','btnProjDel','btnProjShare','btnProjSave','btnStudyOpen'].forEach(id=>{const e=document.getElementById(id); if(e) e.style.display='';});
-  enterGuestMode(); buildForm(); calculate(); guestSaveStudy();
+  enterGuestMode(); buildForm(); calculate(); guestSaveStudy(name);
+}
+// Final-quarter funding shortfall (engine field finalShortfall): the facility is not repaid from the fund's cash
+function shortfallNote(r){
+  const v=r&&r.finalShortfall; if(!(v>1)) return '';
+  const ar=lang==='ar';
+  return `<div class="shortfall">${ico('alert')} <b>${ar?'المبيعات لا تكفي لسداد التمويل:':'Sales do not repay the facility:'}</b> ${ar?'ينقص الصندوق':'the fund is short'} <b>${fN(v)} ${ar?'ريال':'SAR'}</b> ${ar?'في الربع الأخير. التوزيعات صفر، والقوائم تُظهر السداد كاملاً، فالفرق يحتاج تمويلاً إضافياً.':'in the final quarter. Distributions are nil; the statements show the loan repaid in full, so this amount needs extra funding.'}</div>`;
 }
 // ═══ END PUBLIC MODE ═══
 
@@ -2327,13 +2373,13 @@ const TX={
       noi:'NOI', exitVal:'Exit Value', occRate:'Occupancy Rate', holdPeriodLabel:'Hold Period', leaseRevenue:'Lease Revenue', exitDisposition:'Exit Disposition',
       totalRev:'Total Revenue',totalCost:'Total Cost',totalCostExVAT:'Total Cost (ex VAT)',vatAmount:'VAT Amount',grossProfit:'Gross Profit',profitMargin:'Profit Margin',
       roiUH:'ROI (Unit Holders)',annROIUH:'Annual ROI (UH)',totalDiv:'Total Dividends',perfFee:'Performance Fee',
-      totalDebt:'Total Debt',annROI:'Annual ROI',ltcRatio:'LTC Ratio',dcr:'Debt Coverage',
+      totalDebt:'Total Debt',annROI:'Annual return on cost',ltcRatio:'LTC Ratio',dcr:'Debt Coverage',
       cfTime:'Cash Flow Over Time',costBreak:'Cost Breakdown',closingCash:'Closing Cash Balance',debtSch:'Debt Schedule',
       chLegCF:['Net Op','Net Inv','Net Fin'],
       chLegPie:['Land','Construction','Debt Profit','Fund Exp'],
       chLegDebt:['Balance','Drawdowns','Debt Profit'],
       irr:'IRR (Annual)',eqMult:'Equity Multiple',navTimeline:'NAV Timeline',waterfall:'Waterfall Distribution',
-      costAnalysis:'Cost Breakdown',gfaEff:'GFA Efficiency',maxLandPrice:'Max Land Price',maxLandIRR:'Max Land Price (at Hurdle)',profitMargin2:'Profit Margin',capStruct:'Capital Structure',capCash:'Cash Equity',capInKind:'In-Kind',capOffPlan:'Off-Plan Sales',capDebt:'Debt Financing',
+      costAnalysis:'Cost Breakdown',gfaEff:'All-in construction cost / m² GFA',maxLandPrice:'Max Land Price',maxLandIRR:'Max Land Price (at Hurdle)',profitMargin2:'Margin on cost',capStruct:'Capital Structure',capCash:'Cash Equity',capInKind:'In-Kind',capOffPlan:'Off-Plan Sales',capDebt:'Debt Financing',
       dscr:'DSCR Over Time',ltcRatio2:'LTC Ratio',ltvRatio:'LTV Tracking',compliance:'Covenant Compliance'},
     scenarios:{title:'Scenario Comparison',saveBase:'Save as Base',saveUpside:'Save as Upside',saveDownside:'Save as Downside',
       kpis:['IRR','Equity Multiple','Net Profit','ROI (UH)','Total Debt','Profit Margin','DSCR'],kpisNoLease:['IRR','Equity Multiple','Net Profit','ROI (UH)','Total Debt','Profit Margin']},
@@ -2413,13 +2459,13 @@ const TX={
       noi:'صافي الدخل التشغيلي', exitVal:'قيمة التخارج', occRate:'نسبة الإشغال', holdPeriodLabel:'فترة الاحتفاظ', leaseRevenue:'إيرادات التأجير', exitDisposition:'قيمة التخارج',
       totalRev:'إجمالي الإيرادات',totalCost:'إجمالي التكاليف',totalCostExVAT:'إجمالي التكاليف (بدون ضريبة)',vatAmount:'مبلغ الضريبة',grossProfit:'إجمالي الربح',profitMargin:'هامش الربح',
       roiUH:'عائد حملة الوحدات',annROIUH:'العائد السنوي',totalDiv:'إجمالي التوزيعات',perfFee:'رسوم الأداء',
-      totalDebt:'إجمالي الدين',annROI:'العائد السنوي',ltcRatio:'نسبة الدين للتكلفة',dcr:'نسبة تغطية الدين',
+      totalDebt:'إجمالي الدين',annROI:'العائد السنوي على التكلفة',ltcRatio:'نسبة الدين للتكلفة',dcr:'نسبة تغطية الدين',
       cfTime:'التدفق النقدي','costBreak':'توزيع التكاليف',closingCash:'الرصيد النقدي',debtSch:'جدول الدين',
       chLegCF:['التشغيل','الاستثمار','التمويل'],
       chLegPie:['الأرض','التطوير','أرباح التمويل','مصاريف الصندوق'],
       chLegDebt:['الرصيد','السحوبات','أرباح التمويل'],
       irr:'العائد الداخلي',eqMult:'مضاعف الحقوق',navTimeline:'جدول صافي الأصول',waterfall:'توزيع متدرج',
-      costAnalysis:'توزيع التكاليف',gfaEff:'كفاءة المساحة',maxLandPrice:'أقصى سعر أرض',maxLandIRR:'أقصى سعر أرض (عند العائد المستهدف)',profitMargin2:'هامش الربح',capStruct:'هيكل رأس المال',capCash:'نقد المستثمرين',capInKind:'حصص عينية',capOffPlan:'مبيعات على الخارطة',capDebt:'تمويل بنكي',
+      costAnalysis:'توزيع التكاليف',gfaEff:'التكلفة الإنشائية الشاملة / م² مبني',maxLandPrice:'أقصى سعر أرض',maxLandIRR:'أقصى سعر أرض (عند العائد المستهدف)',profitMargin2:'هامش الربح على التكلفة',capStruct:'هيكل رأس المال',capCash:'نقد المستثمرين',capInKind:'حصص عينية',capOffPlan:'مبيعات على الخارطة',capDebt:'تمويل بنكي',
       dscr:'نسبة التغطية',ltcRatio2:'نسبة الدين للتكلفة',ltvRatio:'نسبة الدين للقيمة',compliance:'الامتثال التعاقدي'},
     scenarios:{title:'مقارنة السيناريوهات',saveBase:'احفظ كأساسي',saveUpside:'احفظ كإيجابي',saveDownside:'احفظ كسلبي',
       kpis:['العائد الداخلي','مضاعف الحقوق','صافي الربح','عائد المستثمرين','إجمالي الدين','هامش الربح','نسبة التغطية'],kpisNoLease:['العائد الداخلي','مضاعف الحقوق','صافي الربح','عائد المستثمرين','إجمالي الدين','هامش الربح']},
@@ -2979,6 +3025,7 @@ function _offplanEscrow(A,qGrossSales,qCon,nq){const cap=Number(A.offplan_cap)||
   let cum=0,held=0;for(let i=0;i<nq-1;i++){const sold=qGrossSales[i]||0;const usable=Math.max(0,Math.min(sold,cap-cum));cum+=sold;const h=sold-usable;if(h>0){out[i]-=h;held+=h;}}
   if(held>0)out[nq-1]+=held;return out;}
 function calculate(){
+  _markFresh(); // 2026-12-05c: results match the inputs again
   if(typeof normalizeCompNames==='function')normalizeCompNames(); // display-only: keeps component names consistent in both languages
   const A={};
   Object.keys(D).forEach(k=>{const el=document.getElementById(k);A[k]=el?(el.type==='number'?parseFloat(el.value)||0:el.tagName==='SELECT'?el.value:el.value):D[k];});
@@ -3227,6 +3274,7 @@ function calculate(){
   const qLoanOpen=Array(nq).fill(0),qLoanClose=Array(nq).fill(0);
   const qInterest=Array(nq).fill(0),qRepay=Array(nq).fill(0);
   const gpCash=A.gp_commit_cash||0;
+  let finalShortfall=0; // final-quarter cash that is missing after repaying the facility (2026-12-05c): 0 when sales repay it
   const qEquity=Array(nq).fill(0); qEquity[0]=A.equity+gpCash; if((typeof _SKETCH!=='undefined'&&_SKETCH))_skPhase('equity',qEquity); // SKETCH hook
   const qLandCF=Array(nq).fill(0); qLandCF[0]=-tLand;
   if(typeof _SKETCH!=='undefined'&&_SKETCH) _skLand(qLandCF,baseLand,brokerageIncVAT,rettAmount,nq); // SKETCH hook: land / brokerage / RETT phasing
@@ -3411,6 +3459,7 @@ function calculate(){
         qPerfFee[qi]=excess*pct(A.perf_fee_pct);
       }
       const cashAfterPerf=cashBeforePerf-qPerfFee[qi];
+      finalShortfall=Math.max(0,-cashAfterPerf);
       qDividends[qi]=Math.max(0,cashAfterPerf);
       qNetFin[qi]=netBorrow+qEquity[qi]+qIKTotal[qi]-qDividends[qi];
       qTotalFundExp[qi]+=qPerfFee[qi];
@@ -3528,7 +3577,7 @@ function calculate(){
     aggrConComponents.push(...projects[pi].conComponents);
     aggrSalesComponents.push(...projects[pi].salesComponents);
   }
-  R={nq,labels,A,baseLand,tLand,tLandExVAT,tCon,tConExVAT,baseConExVAT,otherConExVAT,tRev,tRevNet,totalSelling,totalFundExpExSell,totalCost,totalCostIncVAT,totalCostExVAT,vatInCost,grossProfit,profitMargin,annualROI,totalDebt,totalInt,ltc,totalDiv,totalPerfFee,totalFundExpExPerf,totalVATNet,roiUH,annROIUH,
+  R={finalShortfall,nq,labels,A,baseLand,tLand,tLandExVAT,tCon,tConExVAT,baseConExVAT,otherConExVAT,tRev,tRevNet,totalSelling,totalFundExpExSell,totalCost,totalCostIncVAT,totalCostExVAT,vatInCost,grossProfit,profitMargin,annualROI,totalDebt,totalInt,ltc,totalDiv,totalPerfFee,totalFundExpExPerf,totalVATNet,roiUH,annROIUH,
     qGrossSales,qEscrow,qSales,qWafi,qSellExp,qCon,qBaseCon,qDevFee,qContingency,qLicensing,qDesignFee,qInsurance,qSupervision,qMkt,qVATNet,qVATAdvisor,qArrFee,
     qCustody,qSPV,qFundSetup,qAuditor,qSharia,qEngineering,qBoard,qFinAdvisor,qMgmtFee,qAdminFee,qBankMgmt,qPerfFee,qTotalFundExp,
     qInterest,qNetOp,qLandCF,qNetInv,qDSCR,
@@ -3588,7 +3637,7 @@ function renderDashboard(){
   const kM=v=>Math.abs(v)>=1e6?'<span title="'+fN(v)+' '+cur+'">'+(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+(lang==='ar'?' مليون ':' M ')+cur+'</span>':fN(v)+' '+cur;
   const _cum=a=>{let t=0;return a.map(v=>t+=v);};
   const p=document.getElementById('p-dashboard');
-  let html='';
+  let html=shortfallNote(R);
 
   // FIX 8: Role tabs under dashboard
   const _roleLabels=lang==='ar'?TX[lang].roleAr:TX[lang].roles;
@@ -3730,13 +3779,13 @@ function renderDashboard(){
     // Developer: Cost breakdown, Profit margin, GFA efficiency, Max land price backsolve
     const totalConCost=R.qCon.reduce((a,b)=>a+b,0);
     const gfaEff=(R.totalBuildArea||0)>0?totalConCost/(R.totalBuildArea):0;
-    const maxLPBreakeven=Math.max(0,(R.tRev-totalConCost-R.qTotalFundExp.reduce((a,b)=>a+b,0)-R.qInterest.reduce((a,b)=>a+b,0))/(R.totalLandArea||1));
+    const maxLPBreakeven=calcBreakevenLandPrice(); // engine-solved: net profit = 0 (2026-12-05c; was a hand formula on gross revenue)
     const maxLPIRR=calcMaxLandPrice();
     const avgDevCostSqm=(R.totalBuildArea||0)>0?R.baseCon/R.totalBuildArea:0;
     const kG=[
       {title:DH.costAnalysis,items:[
         [DH.totalCost,fN(R.totalCost)+' '+cur],[DH.gfaEff,fN(gfaEff)+' '+cur],[lang==='ar'?'التكلفة/م²':'Cost/sqm',fN(avgDevCostSqm)+' '+cur],[DH.maxLandPrice,fN(maxLPBreakeven)+' '+cur+'/'+(lang==='ar'?'م²':'sqm')]]},
-      {title:DH.capStruct||DH.costAnalysis,items:[
+      {title:L('Profitability','الربحية'),items:[
         [DH.profitMargin2,fP(R.profitMargin)],[DH.grossProfit,fN(R.grossProfit)+' '+cur],[DH.maxLandIRR||DH.maxLandPrice,fN(maxLPIRR)+' '+cur+'/'+(lang==='ar'?'م²':'sqm')],[DH.totalRev,fN(R.tRev)+' '+cur]]},
     ];
     let kH='';
@@ -3859,7 +3908,7 @@ function renderCashFlow(){
   const lb=lang==='ar'?r.labels.map(q=>q.replace('Q','ربع ')):r.labels;
   let _cfG=''; // CF GROUPS: current group key; rows rendered while set belong to that collapsible group
   function tr(label,data,cls,bal){
-    const tot=data.reduce((a,b)=>a+b,0);
+    const tot=bal==='open'?(data[0]||0):bal==='close'?(data[data.length-1]||0):data.reduce((a,b)=>a+b,0); // balances: opening = first, closing = last (2026-12-05c)
     const neg=v=>v<0?'neg':'';
     return `<tr class="${cls||''}${_cfG?' cfg-r':''}"${_cfG?` data-g="${_cfG}"`:''}><td class="rl">${label}</td>${_agg(data,bal).map((v,i)=>`<td class="${neg(v)}${_closed(i)?' rfcs-actual':''}">${fN(v)}</td>`).join('')}<td class="${neg(tot)}">${fN(tot)}</td></tr>`;
   }
@@ -4020,7 +4069,7 @@ function renderDebt(){
   h+=tr(DL.int,r.qInterest);
   h+=tr(DL.bankMgmt,r.qBankMgmt);
   h+=`</tbody></table></div>`;
-  document.getElementById('p-debt').innerHTML=h; // STATEMENTS: stamp in renderStmtHead()
+  document.getElementById('p-debt').innerHTML=shortfallNote(r)+h; // STATEMENTS: stamp in renderStmtHead()
 }
 
 // =============================================
@@ -4147,7 +4196,7 @@ function renderSummary(){
   function _fP(v){ return (v*100).toFixed(1)+'%'; }
   const _fcv=RS===R2&&RS._isReforecast; const base=_fcv?RS:calcWith({}), irr=base?base.irr:0, eqMult=base?base.eqMult:0;
   const isAr=lang==='ar';
-  const dateStr=new Date().toLocaleDateString(isAr?'ar-SA':'en-US',{month:'long',year:'numeric'});
+  const dateStr=((window.__studyLink&&window.__studyLink.savedAt)?new Date(window.__studyLink.savedAt):new Date()).toLocaleDateString(isAr?'ar-SA':'en-US',{month:'long',year:'numeric'}); // a shared study shows the date it was prepared
   const loc=escH(AA.project_location||D.project_location||(isAr?'الرياض، المملكة العربية السعودية':'Riyadh, KSA'));
   const _ptKey=AA.project_type||D.project_type||'residential';
   const _ptMap={residential:'ptResidential',commercial:'ptCommercial',mixed:'ptMixed',hospitality:'ptHospitality',industrial:'ptIndustrial',infrastructure:'ptInfra'};
@@ -4178,6 +4227,7 @@ function renderSummary(){
   let h=''; // STATEMENTS: stamp in renderStmtHead()
   h+=`<div class="sum-bar no-print"><span>${L('Schedule','الجدول')}</span><span class="sum-seg">${[['auto',L('Auto','تلقائي')],['q',L('Quarterly','ربعي')],['h',L('Semi-annual','نصف سنوي')],['y',L('Annual','سنوي')]].map(([v,t])=>`<a class="${sumPeriod===v?'on':''}" onclick="setSumPeriod('${v}')">${t}</a>`).join('')}</span></div>`;
 
+  h+=shortfallNote(RS);
   // ═══ PAGE 1: EXECUTIVE SUMMARY ═══
   h+=`<div class="es-page" dir="${isAr?'rtl':'ltr'}" style="font-family:${fontF}">`;
 
@@ -4201,7 +4251,7 @@ function renderSummary(){
     <div class="es-vcard gold"><div class="es-vcard-val">${_fP(irr)}</div><div class="es-vcard-lbl">${L('IRR','معدل العائد الداخلي')}</div></div>
     <div class="es-vcard gold"><div class="es-vcard-val">${eqMult.toFixed(2)}x</div><div class="es-vcard-lbl">${L('Equity Multiple','مضاعف رأس المال')}</div></div>
     <div class="es-vcard dark"><div class="es-vcard-val">${fmt(RS.grossProfit)}</div><div class="es-vcard-lbl">${L('Net Profit (SAR)','صافي الربح')}</div></div>
-    <div class="es-vcard dark"><div class="es-vcard-val">${_fP(RS.annualROI)}</div><div class="es-vcard-lbl">${L('Annual Return','العائد السنوي')}</div></div>
+    <div class="es-vcard dark"><div class="es-vcard-val">${_fP(RS.annualROI)}</div><div class="es-vcard-lbl">${L('Annual Return on Cost','العائد السنوي على التكلفة')}</div></div>
   </div>`;
 
   // 3-Column Body
@@ -4292,7 +4342,7 @@ function renderSummary(){
   [[L('Gross Sales','إجمالي المبيعات'),fU(fmt(RS.tRev),cur),false],[L('Less: WAFI Fee','ناقص: رسوم وافي'),fU(fmt(-RS.qWafi.reduce((a,b)=>a+b,0)/(_vrR?V:1)),cur),false],[L('Less: Selling Commission','ناقص: عمولات البيع'),fU(fmt(-RS.qSellExp.reduce((a,b)=>a+b,0)/(_vrR?V:1)),cur),false],[L('Net Revenue','صافي الإيرادات'),fU(fmt(RS.tRevNet!==undefined?RS.tRevNet:RS.tRev),cur),true],[L('Net Profit','صافي الربح'),fU(fmt(RS.grossProfit),cur),true],
    [L('Return on Project','عائد المشروع'),_fP(RS.profitMargin),false],[L('ROE','عائد حملة الوحدات'),_fP(RS.roiUH),false],
    [L('IRR','العائد الداخلي'),_fP(irr),true],[L('Equity Multiple','مضاعف رأس المال'),eqMult.toFixed(2)+'x',false],
-   [L('Annual Return','العائد السنوي'),_fP(RS.annualROI),false]
+   [L('Annual Return on Cost','العائد السنوي على التكلفة'),_fP(RS.annualROI),false]
   ].forEach(([l,v,hl])=>{h+=`<tr${hl?' class="es-hl"':''}><td class="es-lbl">${l}</td><td class="es-val" dir="${numDir}">${v}</td></tr>`;});
   h+=`</table>`;
 
@@ -5712,7 +5762,7 @@ function _rfNorm(){const d=defaultRF();for(const k in d) if(reforecastSettings[k
 // shifts schedules, adds one-off items or overrides assumptions, and only while it is running.
 // ═══════════════════════════════════════════════════════════════════════════════════════
 var _SKETCH=null; // set only while a sketch runs
-const BUILD='2026-12-05b';
+const BUILD='2026-12-05c';
 (function(){const e=document.querySelector('.footer .build');if(e)e.textContent='· build '+BUILD;})(); // footer label always shows BUILD
 const SK_LINES=[['equity','Equity injection (cash)','ضخ رأس المال (نقد)'],['land','Land price','سعر الأرض'],['brokerage','Brokerage','السعي'],['rett','RETT','ضريبة التصرفات'],['fund_setup','Fund setup','تأسيس الصندوق'],['spv','SPV setup','تأسيس الشركة'],['fin_advisor','Financial advisor','المستشار المالي'],['arr_fee','Arrangement fee','رسوم الترتيب'],['bank_mgmt','Bank management fee','رسوم إدارة البنك'],['custody','Custody','الحفظ'],['auditor','Auditor','المحاسب القانوني'],['sharia','Sharia committee','الهيئة الشرعية'],['engineering','Engineering consultant','الاستشاري الهندسي'],['board','Board compensation','مكافآت المجلس'],['base_con','Base construction','تكاليف البناء'],['dev_fee','Developer fee','رسوم التطوير'],['contingency','Contingency','احتياطي الطوارئ'],['design','Design fee','رسوم التصميم'],['supervision','Supervision fee','رسوم الإشراف'],['licensing','Licensing fee','رسوم الترخيص'],['insurance','Insurance','التأمين'],['marketing','Marketing','التسويق'],['revenue','Sales revenue','إيرادات المبيعات']];
 const SK_SCHED={base_con:'schBaseCon',dev_fee:'schDevFee',contingency:'schContingency',design:'schDesign',supervision:'schSupervision',licensing:'schLicensing',insurance:'schInsurance',marketing:'schMarketing',revenue:'salesSchedule'};
@@ -5845,7 +5895,7 @@ async function skAi(){if(isPublic()){alert(lang==='ar'?'المساعد الذك�
   catch(e){alert((ar?'تعذّر الاتصال بخدمة الذكاء الاصطناعي: ':'AI service failed: ')+(e.message||e));}
   finally{docBusy(false);renderSketch();}}
 function skPromote(){const sk=skCur();if(!sk)return;_rfNorm();reforecastSettings.scenarios=reforecastSettings.scenarios||[];reforecastSettings.scenarios.push({name:'✏ '+sk.name,ov:Object.assign({},sk.overrides||{}),sketch:sk.id});alert(lang==='ar'?'أُضيفت إلى سيناريوهات غرفة التحكم (تُقيَّم فوق التوقع الحالي).':'Added to the control-room scenarios (evaluated on top of the current forecast).');}
-function renderSketch(){const pnl=document.getElementById('p-sketch');if(!pnl)return;const ar=lang==='ar';
+function renderSketch(){if(!R&&isPublic()){const pp=document.getElementById('p-sketch');if(pp)pp.innerHTML=`<div class="sec"><p>${lang==='ar'?'اضغط «احسب» أولاً لاستخدام السيناريوهات.':'Press Calculate first to use Sketch.'}</p></div>`;return;}const pnl=document.getElementById('p-sketch');if(!pnl)return;const ar=lang==='ar';
   if(!R){pnl.innerHTML=`<div class="sec"><p>${ot('calcFirst')}</p></div>`;return;}
   const L=sketches(),sk=skCur(),nq=R.nq;
   const bm=JSON.parse(JSON.stringify(R));_rfTotals(bm);_rfReturns(bm); // baseline on the same return basis as the sketch
@@ -8381,7 +8431,7 @@ function dlExcel(){
   const rCost={};
 
   rows.push('<row>'+title('FUND PERFORMANCE SUMMARY')+'</row>');
-  rows.push('<row>'+tx(APP_CFG.disclaimer_short.en+' Every figure is computed from the inputs on the Assumptions sheet.',S.note)+'</row>'); // disclaimer (build 2026-12-05b), replaces the blank row so no row moves
+  rows.push('<row>'+tx(lang==='ar'?APP_CFG.disclaimer_short.ar+' كل رقم محسوب من المدخلات في ورقة الافتراضات.':APP_CFG.disclaimer_short.en+' Every figure is computed from the inputs on the Assumptions sheet.',S.note)+'</row>'); // disclaimer (build 2026-12-05b), replaces the blank row so no row moves
 
   rows.push('<row>'+secHdr('KEY ASSUMPTIONS & PROJECT INFO')+'</row>');
   rows.push('<row>'+lbl('Fund Name',false)+blueTx(A.fund_name||'')+'</row>');
@@ -9096,6 +9146,7 @@ function calcWith(overrides){
   const qLoanOpen=Array(nq).fill(0),qLoanClose=Array(nq).fill(0);
   const qInterest=Array(nq).fill(0),qRepay=Array(nq).fill(0);
   const gpCash=A.gp_commit_cash||0;
+  let finalShortfall=0; // see calculate()
   const qEquity=Array(nq).fill(0);qEquity[0]=A.equity+gpCash;if((typeof _SKETCH!=='undefined'&&_SKETCH))_skPhase('equity',qEquity); // SKETCH hook
   const qLandCF=Array(nq).fill(0);qLandCF[0]=-tLand;
   if(typeof _SKETCH!=='undefined'&&_SKETCH) _skLand(qLandCF,baseLand,brokerageIncVAT,rettAmt,nq); // SKETCH hook
@@ -9253,6 +9304,7 @@ function calcWith(overrides){
       const profit=totalReturn-totalEquity;
       if(isFund && profit>hurdleAmount) qPerfFee[qi]=(profit-hurdleAmount)*pct(A.perf_fee_pct);
       const cashAfterPerf=cashBeforePerf-qPerfFee[qi];
+      finalShortfall=Math.max(0,-cashAfterPerf);
       qDividends[qi]=Math.max(0,cashAfterPerf);
       qNetFin[qi]=netBorrow+qEquity[qi]+qIKTotal[qi]-qDividends[qi];
       qTotalFundExp[qi]+=qPerfFee[qi];
@@ -9345,7 +9397,7 @@ function calcWith(overrides){
 
   // Final safety: ensure IRR is always a bounded number
   const safeIRR=irrAnn;
-  return {irr:safeIRR,eqMult,netProfit:grossProfit,roiUH,totalDiv,totalCost,tRev,grossProfit,profitMargin:totalCost?grossProfit/totalCost:0,avgDSCR,
+  return {finalShortfall,irr:safeIRR,eqMult,netProfit:grossProfit,roiUH,totalDiv,totalCost,tRev,grossProfit,profitMargin:totalCost?grossProfit/totalCost:0,avgDSCR,
     qNetOp,qNetInv,qNetFin,qCashClose,labels:Array.from({length:nq},(_,i)=>'Q'+(i+1)),nq};
 }
 
@@ -9353,6 +9405,18 @@ function calcWith(overrides){
 // =============================================
 // MAX LAND PRICE GOAL-SEEK (Binary Search on IRR = Hurdle)
 // =============================================
+// Land price (SAR/m², same for every project) at which the engine's net profit is zero. Same search as calcMaxLandPrice.
+function calcBreakevenLandPrice(){
+  if(!R) return 0;
+  const orig=projects.map(p=>p.land_price_sqm), ok=lp=>{projects.forEach(p=>{p.land_price_sqm=lp;});const r=calcWith({});return !!r&&isFinite(r.grossProfit)&&r.grossProfit>=0;};
+  let lo=0, hi=Math.max(100,(R.avgLandPriceSqm||0)*2);
+  try{
+    if(!ok(0)) return 0;
+    for(let k=0;k<12&&ok(hi);k++){lo=hi;hi*=2;}
+    for(let i=0;i<60&&hi-lo>=0.5;i++){const mid=(lo+hi)/2; if(ok(mid)) lo=mid; else hi=mid;}
+  } finally { projects.forEach((p,i)=>{p.land_price_sqm=orig[i];}); }
+  return Math.floor(lo);
+}
 function calcMaxLandPrice(){
   if(!R) return 0;
   const hurdle=pct(R.A.hurdle_rate);
@@ -9724,10 +9788,18 @@ function toggleLang(){
   document.body.style.fontFamily=lang==='ar'?"'Cairo','Noto Kufi Arabic',system-ui,sans-serif":"'Inter','Manrope',system-ui,sans-serif";
   document.getElementById('appTitle').textContent=TX[lang].title;
   const subEl=document.getElementById('appSub');if(subEl) subEl.textContent=TX[lang].sub;
-  document.querySelector('.btn-lang').textContent=TX[lang].langB;
+  document.querySelector('.hdr .btn-lang').textContent=TX[lang].langB;
   themeLabel();
   const rl=document.getElementById('rememberLabel');if(rl) rl.textContent=lang==='ar'?'تذكرني':'Remember me';
   const gl=document.getElementById('guestLink');if(gl) gl.textContent=lang==='ar'?'ابدأ دراسة جدوى مجانية':'Start a free feasibility study';
+  {const ar=lang==='ar',set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+   set('pubTitle',ar?'ميزان':'Mizan');
+   set('pubSub',ar?'دراسات جدوى مجانية لمشاريع وصناديق التطوير العقاري: التدفقات النقدية، التمويل، العائد الداخلي، الملخص وملف إكسل.':'Free feasibility studies for real-estate projects and funds: cash flow, debt, IRR, Summary and Excel.');
+   set('loginOr',ar?'حسابات الصناديق (بدعوة)':'Fund accounts (by invitation)');
+   const ll=document.querySelector('.login-lang'); if(ll) ll.textContent=ar?'English':'العربية';
+   const d=document.getElementById('discOverlay'); if(d){d.remove(); showDisclaimer(true);}
+   if(typeof _refreshPubNote==='function') _refreshPubNote();
+   if(typeof _stale!=='undefined'&&_stale){_stale=false;_markStale();}}
   const gh=document.getElementById('guestHint');if(gh) gh.textContent=lang==='ar'?'دون تسجيل دخول. دراساتك تبقى في هذا المتصفح.':'No sign-in needed. Your studies stay in this browser.';
   const fl=document.getElementById('forgotLink');if(fl) fl.textContent=lang==='ar'?'نسيت كلمة المرور؟':'Forgot Password?';
   // Update login form labels
@@ -9761,7 +9833,8 @@ function updateProjectBar(){
   if(el('btnCalcTop')) el('btnCalcTop').textContent=_t.calc;
   if(el('btnDL')) el('btnDL').textContent=_t.dl;
   if(el('btnPDF')) el('btnPDF').textContent=_t.pdf||'PDF';
-  _ib('btnStudyDl','download',lang==='ar'?'تنزيل':'Download'); _ib('btnStudyOpen','upload',lang==='ar'?'فتح':'Open');
+  _ib('btnStudyDl','download',lang==='ar'?'تنزيل ملف':'Download file'); _ib('btnStudyOpen','upload',lang==='ar'?'فتح ملف':'Open file');
+  if(isPublic()&&!isSharedView) _ib('btnProjSave','save',lang==='ar'?'حفظ في المتصفح':'Save in browser');
   if(el('discFoot')) el('discFoot').textContent=APP_CFG.disclaimer_short[lang==='ar'?'ar':'en'];
   if(el('btnLogout')) el('btnLogout').textContent=isPublic()?(lang==='ar'?'تسجيل الدخول':'Sign in'):(_t.logout||'Logout');
   // Update shared banner if in shared view
@@ -9776,12 +9849,15 @@ function updateProjectBar(){
 // Check for shared link BEFORE normal init
 (async function(){
   try{icoHydrate(document);themeLabel();['hdrLogo','loginLogo'].forEach(id=>{const el=document.getElementById(id);if(el)el.src=LOGO_B64;});}catch(e){console.warn('startup chrome',e);}
+  let _savedLang=null; try{_savedLang=localStorage.getItem('refund_lang');}catch(ignored){}
   const isShared=await checkSharedLink();
   if(!isShared) checkSession();
+  // language (2026-12-05c): saved choice, else the study link's language, else the browser's
+  const _want=_savedLang||(window.__studyLink&&window.__studyLink.lang)||((navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en');
+  try{ if(_want==='ar'&&lang!=='ar') toggleLang(); }catch(ignored){}
   updateProjectBar();buildTabs();buildForm();
   if(window.__studyLink){try{calculate();showTab('summary');}catch(e){console.warn('study link',e);} showDisclaimer();}
   if(isSharedView&&sharedReadOnly){setTimeout(()=>applyReadOnlyMode(),100);}
-  try{ if(localStorage.getItem('refund_lang')==='ar'&&lang!=='ar') toggleLang(); }catch(ignored){}
 })();
 </script>
 </body>
