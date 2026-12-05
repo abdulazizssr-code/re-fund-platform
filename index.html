@@ -1132,7 +1132,7 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
       </div>
       <div class="signup-fields" id="resetFields">
         <div class="login-field" id="resetEmailField"><label>Registered Email</label><input type="email" id="resetEmail" placeholder="Enter your registered email" autocomplete="email"></div>
-        <div class="login-field" id="resetNewPassField" style="display:none"><label>New Password</label><input type="password" id="resetNewPass" placeholder="Enter new password (min 6 chars)" autocomplete="new-password"></div>
+        <div class="login-field" id="resetNewPassField" style="display:none"><label>New Password</label><input type="password" id="resetNewPass" placeholder="Enter new password (min 8 chars)" autocomplete="new-password"></div>
         <div class="login-field" id="resetConfirmField" style="display:none"><label>Confirm New Password</label><input type="password" id="resetConfirm" placeholder="Confirm new password" autocomplete="new-password"></div>
       </div>
       <div class="login-remember"><label><input type="checkbox" id="rememberMe"> <span id="rememberLabel">Remember me</span></label><a id="forgotLink" onclick="showForgotPassword()" style="font-size:.82rem;color:var(--primary);cursor:pointer;text-decoration:none;font-weight:600">Forgot Password?</a></div>
@@ -1163,7 +1163,7 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
       <button class="btn-gen-link" id="btnGenLink" onclick="generateShareLink()">Generate Link</button>
       <button class="btn-copy-link" id="btnCopyLink" onclick="copyShareLink()" style="display:none">Copy Link</button>
       <button class="btn-share-close" id="btnStopLive" onclick="stopLiveShare()" style="display:none">Stop live sharing</button>
-      <button class="btn-share-close" onclick="closeShareModal()">Close</button>
+      <button class="btn-share-close" id="btnShareClose" onclick="closeShareModal()">Close</button>
     </div>
   </div>
 </div>
@@ -1177,7 +1177,7 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
     <div class="login-field" style="margin-bottom:14px"><label>New Password (leave blank to keep current)</label><input type="password" id="acctNewPass" placeholder="New password (optional)" autocomplete="new-password"></div>
     <div class="login-error" id="acctError" style="display:none"></div>
     <div class="login-success" id="acctSuccess" style="display:none"></div>
-    <div style="display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap" data-no-i18n><button class="btn-share-close" onclick="closeAcctSettings();mfaEnrol()"><i class="ic" data-ico="shield"></i> Two-factor: set up</button><button class="btn-share-close" onclick="mfaDisable()">Two-factor: turn off</button></div>
+    <div style="display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap" data-no-i18n><button class="btn-share-close" onclick="closeAcctSettings();mfaEnrol()"><i class="ic" data-ico="shield"></i> <span id="mfaOnLbl">Two-factor: set up</span></button><button class="btn-share-close" onclick="mfaDisable()" id="mfaOffLbl">Two-factor: turn off</button></div>
     <div class="share-btns">
       <button class="btn-gen-link" id="btnAcctSave" onclick="saveAcctSettings()">Save Changes</button>
       <button class="btn-share-close" onclick="closeAcctSettings()">Close</button>
@@ -1191,7 +1191,7 @@ function icoHydrate(root){(root||document).querySelectorAll('i[data-ico]').forEa
     <div class="hdr-logo"><img id="hdrLogo" src="" alt="Musharaka Capital"></div>
     <div>
       <h1 id="appTitle">Mizan</h1>
-      <div class="hdr-sub" id="appSub">منصة الدراسة المالية للمشاريع العقارية</div>
+      <div class="hdr-sub" id="appSub">Professional Fund Modeling Platform</div>
     </div>
   </div>
   <div class="hdr-btns">
@@ -1358,7 +1358,7 @@ async function doResetPassword(){
 }
 // After clicking a recovery link Supabase signs the user in with a PASSWORD_RECOVERY event → ask for a new password.
 async function _promptNewPassword(){
-  const p=prompt(lang==='ar'?'أدخل كلمة المرور الجديدة (6 أحرف على الأقل)':'Enter your new password (min 6 characters)');
+  const p=prompt(lang==='ar'?'أدخل كلمة المرور الجديدة (8 أحرف على الأقل)':'Enter your new password (min 8 characters)');
   if(!p) return; if(p.length<8){alert(lang==='ar'?'كلمة المرور 8 أحرف على الأقل':'Password must be at least 8 characters');return _promptNewPassword();}
   const {error}=await sb.auth.updateUser({password:p});
   alert(error?_authErr(error):(lang==='ar'?'تم تحديث كلمة المرور':'Password updated'));
@@ -1368,6 +1368,7 @@ async function _promptNewPassword(){
 function openAcctSettings(){
   if(isGuest) return;
   _authMsg('acctError','');_authMsg('acctSuccess','');
+  {const ar=lang==='ar',on=document.getElementById('mfaOnLbl'),off=document.getElementById('mfaOffLbl');if(on)on.textContent=ar?'المصادقة الثنائية: تفعيل':'Two-factor: set up';if(off)off.textContent=ar?'المصادقة الثنائية: إيقاف':'Two-factor: turn off';}
   document.getElementById('acctCurPass').value='';document.getElementById('acctNewPass').value='';
   document.getElementById('acctEmail').value=currentEmail||'';
   document.getElementById('acctOverlay').classList.add('open');
@@ -1508,6 +1509,14 @@ function setupAuthListener(){
 }
 function checkSession(){ if(fbReady){setupAuthListener();} }
 
+// Keyboard (2026-12-05f): Escape closes the open popup, dialog or drawer; click-only links become focusable buttons
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pops=document.querySelectorAll('.bk-pop');if(pops.length){pops[pops.length-1].remove();return;}
+  const ac=document.getElementById('acctOverlay');if(ac&&ac.classList.contains('open')){closeAcctSettings();return;}
+  const sh=document.getElementById('shareOverlay');if(sh&&sh.classList.contains('open')){closeShareModal();return;}
+  const dr=document.getElementById('opsDrawer');if(dr&&dr.classList.contains('open')){closePaymentsDrawer();return;}return;}
+  const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.tagName==='A'&&!t.hasAttribute('href')&&t.hasAttribute('onclick')){e.preventDefault();t.click();}});
+(function(){let q=false;const fix=()=>{q=false;document.querySelectorAll('a[onclick]:not([href]):not([tabindex])').forEach(x=>{x.tabIndex=0;if(!x.getAttribute('role'))x.setAttribute('role','button');});};
+  fix();try{new MutationObserver(()=>{if(!q){q=true;requestAnimationFrame(fix);}}).observe(document.body,{childList:true,subtree:true});}catch(ignored){}})();
 document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter'){if(authMode==='signup')doSignup();else if(authMode==='reset')doResetPassword();else doLogin();}});
 document.getElementById('loginUser').addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('loginPass').focus();}});
 
@@ -1655,7 +1664,7 @@ async function showVersions(){
   try{
     const vs=await listVersions();
     if(!vs.length){alert(lang==='ar'?'لا توجد نسخ سابقة بعد':'No previous versions yet');return;}
-    const list=vs.slice(0,20).map((v,i)=>(i+1)+') '+new Date(v.created_at).toLocaleString()+(v.label?'  — '+v.label:'')).join('\n');
+    const list=vs.slice(0,20).map((v,i)=>(i+1)+') '+new Date(v.created_at).toLocaleString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{dateStyle:'medium',timeStyle:'short'})+(v.label?'  — '+v.label:'')).join('\n');
     const pick=prompt((lang==='ar'?'النسخ المحفوظة — اكتب رقم النسخة لاستعادتها:':'Saved versions — enter a number to restore it:')+'\n'+list);
     const n=parseInt(pick); if(!n||!vs[n-1]) return;
     if(confirm(lang==='ar'?'استعادة هذه النسخة؟ (الحالة الحالية ستُحفظ كنسخة عند الحفظ التالي)':'Restore this version? (the current state is kept as a version on your next Save)')) await restoreVersion(vs[n-1].id);
@@ -1798,7 +1807,7 @@ async function openShareModal(){
   const liveCb=document.getElementById('shareLive'); liveCb.disabled=!currentUid||isGuest; if(liveCb.disabled) liveCb.checked=false;
   document.getElementById('btnGenLink').textContent=_t.shareGenLink;
   document.getElementById('btnCopyLink').textContent=_t.shareCopyLink;
-  document.querySelector('.btn-share-close').textContent=_t.shareClose;
+  {const _bc=document.getElementById('btnShareClose'); if(_bc) _bc.textContent=_t.shareClose;}
   // Build project list
   const projs=await getProjects();
   const names=Object.keys(projs);
@@ -1823,7 +1832,7 @@ function closeShareModal(){
 function stripDefaults(obj,def){const r={};for(const k in obj){if(obj[k]!==def[k]) r[k]=obj[k];}return r;}
 function stripZero(obj){const r={};for(const k in obj){const v=obj[k];if(v===0||v===''||v===null||v===undefined) continue;if(Array.isArray(v)&&v.length===0) continue;r[k]=v;}return r;}
 // Short key maps for D (fund-level) to reduce link size
-const _DK={fund_name:'fn',is_fund:'if',project_location:'pl',project_type:'pt',fund_period_months:'fpm',start_date:'sd',num_projects:'np',custody_annual:'ca',custody_freq:'cf',spv_setup:'ss',fund_setup:'fs',auditor_annual:'aa',auditor_freq:'af',sharia_annual:'sa',sharia_freq:'sf',engineering_annual:'ea',engineering_freq:'ef',board_annual:'ba',board_freq:'bf',fin_advisor:'fa',mgmt_fee_mode:'mfm',mgmt_fee_pct:'mfp',mgmt_fee_fixed:'mff',admin_fee_pct:'afp',marketing_cost:'mc',marketing_date:'md',vat_rate:'vr',vat_refund:'vrf',vat_refund_months:'vrm',vat_advisor_pct:'vap',hurdle_rate:'hr',perf_fee_pct:'pfp',bank_mgmt_pct:'bmp',ik_land_pct:'ilp',ik_brok_pct:'ibp',ik_dev_pct:'idp',ik_mkt_pct:'imp',ik_con_pct:'icp',ik_sell_pct:'isp',equity:'eq',gp_commit_cash:'gcc',gp_commit_inkind_pct:'gip',gp_commit_inkind_cap:'gic',offplan_cap:'opc',saibor:'sb',margin:'mg',arr_fee_pct:'afp',min_cash:'mnc',vat_refund_con:'vrc',rett_pct:'rtp'};
+const _DK={fund_name:'fn',is_fund:'if',project_location:'pl',project_type:'pt',fund_period_months:'fpm',start_date:'sd',num_projects:'np',custody_annual:'ca',custody_freq:'cf',spv_setup:'ss',fund_setup:'fs',auditor_annual:'aa',auditor_freq:'af',sharia_annual:'sa',sharia_freq:'sf',engineering_annual:'ea',engineering_freq:'ef',board_annual:'ba',board_freq:'bf',fin_advisor:'fa',mgmt_fee_mode:'mfm',mgmt_fee_pct:'mfp',mgmt_fee_fixed:'mff',admin_fee_pct:'adf',marketing_cost:'mc',marketing_date:'md',vat_rate:'vr',vat_refund:'vrf',vat_refund_months:'vrm',vat_advisor_pct:'vap',hurdle_rate:'hr',perf_fee_pct:'pfp',bank_mgmt_pct:'bmp',ik_land_pct:'ilp',ik_brok_pct:'ibp',ik_dev_pct:'idp',ik_mkt_pct:'imp',ik_con_pct:'icp',ik_sell_pct:'isp',equity:'eq',gp_commit_cash:'gcc',gp_commit_inkind_pct:'gip',gp_commit_inkind_cap:'gic',offplan_cap:'opc',saibor:'sb',margin:'mg',arr_fee_pct:'afp',min_cash:'mnc',vat_refund_con:'vrc',rett_pct:'rtp'};
 const _DKR={};for(const k in _DK) _DKR[_DK[k]]=k;
 function compactD(obj){const r={};for(const k in obj){r[_DK[k]||k]=obj[k];}return r;}
 function expandD(obj){const r={};for(const k in obj){const kk=_DKR[k]||k;if(isUnsafeKey(k)||isUnsafeKey(kk)) continue;r[kk]=obj[k];}return r;}
@@ -1911,9 +1920,8 @@ function copyShareLink(){
   const linkText=la.querySelector('.ln')?[...la.querySelectorAll('.ln')].map(x=>x.innerText.trim()).join('\n\n'):la.textContent;
   navigator.clipboard.writeText(linkText).then(()=>{
     const btn=document.getElementById('btnCopyLink');
-    const orig=btn.textContent;
     btn.textContent=_t.shareCopied||'Copied!';
-    setTimeout(()=>{btn.textContent=orig;},2000);
+    clearTimeout(window.__copyT);window.__copyT=setTimeout(()=>{btn.textContent=_t.shareCopyLink||'Copy Link';},2000);
   }).catch(()=>{
     // Fallback: select and copy
     const ta=document.createElement('textarea');ta.value=linkText;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
@@ -2224,7 +2232,7 @@ function openStudyShare(){
 function _studyBanner(){
   const ar=lang==='ar', el=id=>document.getElementById(id);
   el('sharedBadge').textContent=ar?'صُنع بميزان':'Made with Mizan';
-  const p=window.__studyLink||{}, dt=p.savedAt?new Date(p.savedAt):null, ds=dt&&!isNaN(dt)?dt.toLocaleDateString(ar?'ar-SA-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  const p=window.__studyLink||{}, dt=p.savedAt?new Date(p.savedAt):null, ds=dt&&!isNaN(dt)?dt.toLocaleDateString(ar?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
   el('sharedMsg').textContent=(ar?'دراسة مشتركة عبر رابط — للقراءة فقط':'Study shared by link — read-only')+(ds?(ar?' · أُعدّت في ':' · prepared ')+ds:'')+(p.build&&p.build!==BUILD?(ar?' · أُعيد حسابها بالإصدار ':' · recalculated with build ')+BUILD:'');
   const b=el('sharedExitBtn'); b.textContent=ar?'انسخ هذه الدراسة':'Copy this study'; b.onclick=copyStudyToMine;
 }
@@ -2468,7 +2476,7 @@ const TX={
       chLegPie:['Land','Construction','Debt Profit','Fund Exp'],
       chLegDebt:['Balance','Drawdowns','Debt Profit'],
       irr:'IRR (Annual)',eqMult:'Equity Multiple',navTimeline:'NAV Timeline',waterfall:'Waterfall Distribution',
-      costAnalysis:'Cost Breakdown',gfaEff:'All-in construction cost / m² GFA',maxLandPrice:'Max Land Price',maxLandIRR:'Max Land Price (at Hurdle)',profitMargin2:'Margin on cost',capStruct:'Capital Structure',capCash:'Cash Equity',capInKind:'In-Kind',capOffPlan:'Off-Plan Sales',capDebt:'Debt Financing',
+      costAnalysis:'Cost Breakdown',gfaEff:'All-in construction cost / m² GFA',maxLandPrice:'Breakeven land price',maxLandIRR:'Max Land Price (at Hurdle)',profitMargin2:'Margin on cost',capStruct:'Capital Structure',capCash:'Cash Equity',capInKind:'In-Kind',capOffPlan:'Off-Plan Sales',capDebt:'Debt Financing',
       dscr:'DSCR Over Time',ltcRatio2:'LTC Ratio',ltvRatio:'LTV Tracking',compliance:'Covenant Compliance'},
     scenarios:{title:'Scenario Comparison',saveBase:'Save as Base',saveUpside:'Save as Upside',saveDownside:'Save as Downside',
       kpis:['IRR','Equity Multiple','Net Profit','ROI (UH)','Total Debt','Profit Margin','DSCR'],kpisNoLease:['IRR','Equity Multiple','Net Profit','ROI (UH)','Total Debt','Profit Margin']},
@@ -2554,7 +2562,7 @@ const TX={
       chLegPie:['الأرض','التطوير','أرباح التمويل','مصاريف الصندوق'],
       chLegDebt:['الرصيد','السحوبات','أرباح التمويل'],
       irr:'العائد الداخلي',eqMult:'مضاعف الحقوق',navTimeline:'جدول صافي الأصول',waterfall:'توزيع متدرج',
-      costAnalysis:'توزيع التكاليف',gfaEff:'التكلفة الإنشائية الشاملة / م² مبني',maxLandPrice:'أقصى سعر أرض',maxLandIRR:'أقصى سعر أرض (عند العائد المستهدف)',profitMargin2:'هامش الربح على التكلفة',capStruct:'هيكل رأس المال',capCash:'نقد المستثمرين',capInKind:'حصص عينية',capOffPlan:'مبيعات على الخارطة',capDebt:'تمويل بنكي',
+      costAnalysis:'توزيع التكاليف',gfaEff:'التكلفة الإنشائية الشاملة / م² مبني',maxLandPrice:'سعر الأرض عند التعادل',maxLandIRR:'أقصى سعر أرض (عند العائد المستهدف)',profitMargin2:'هامش الربح على التكلفة',capStruct:'هيكل رأس المال',capCash:'نقد المستثمرين',capInKind:'حصص عينية',capOffPlan:'مبيعات على الخارطة',capDebt:'تمويل بنكي',
       dscr:'نسبة التغطية',ltcRatio2:'نسبة الدين للتكلفة',ltvRatio:'نسبة الدين للقيمة',compliance:'الامتثال التعاقدي'},
     scenarios:{title:'مقارنة السيناريوهات',saveBase:'احفظ كأساسي',saveUpside:'احفظ كإيجابي',saveDownside:'احفظ كسلبي',
       kpis:['العائد الداخلي','مضاعف الحقوق','صافي الربح','عائد المستثمرين','إجمالي الدين','هامش الربح','نسبة التغطية'],kpisNoLease:['العائد الداخلي','مضاعف الحقوق','صافي الربح','عائد المستثمرين','إجمالي الدين','هامش الربح']},
@@ -3115,13 +3123,15 @@ function _offplanEscrow(A,qGrossSales,qCon,nq){const cap=Number(A.offplan_cap)||
   let cum=0,held=0;for(let i=0;i<nq-1;i++){const sold=qGrossSales[i]||0;const usable=Math.max(0,Math.min(sold,cap-cum));cum+=sold;const h=sold-usable;if(h>0){out[i]-=h;held+=h;}}
   if(held>0)out[nq-1]+=held;return out;}
 function calculate(){
+  {const _fp=document.getElementById('fund_period_months'),_v=_fp?parseFloat(_fp.value):Number(D.fund_period_months);
+   if(!(Math.floor((_v||0)/3)>=2)){alert(lang==='ar'?'مدة الصندوق 6 أشهر على الأقل (ربعان).':'The fund period must be at least 6 months (2 quarters).');return;}} // 2026-12-05f: checked before the results are marked current
   _markFresh(); // 2026-12-05c: results match the inputs again
   if(typeof normalizeCompNames==='function')normalizeCompNames(); // display-only: keeps component names consistent in both languages
   const A={};
   Object.keys(D).forEach(k=>{const el=document.getElementById(k);A[k]=el?(el.type==='number'?parseFloat(el.value)||0:el.tagName==='SELECT'?el.value:el.value):D[k];});
 
   const nq=Math.floor(A.fund_period_months/3);
-  if(nq<2){alert('Minimum 2 quarters');return;}
+  if(nq<2){return;}
 
   buildSchedule();
 
@@ -3364,6 +3374,7 @@ function calculate(){
   const qLoanOpen=Array(nq).fill(0),qLoanClose=Array(nq).fill(0);
   const qInterest=Array(nq).fill(0),qRepay=Array(nq).fill(0);
   const gpCash=A.gp_commit_cash||0;
+  let hurdleAmt=0, hurdleProfit=0; // the performance-fee test as the engine applies it (2026-12-05f, read-only for displays)
   let finalShortfall=0; // final-quarter cash that is missing after repaying the facility (2026-12-05c): 0 when sales repay it
   const qEquity=Array(nq).fill(0); qEquity[0]=A.equity+gpCash; if((typeof _SKETCH!=='undefined'&&_SKETCH))_skPhase('equity',qEquity); // SKETCH hook
   const qLandCF=Array(nq).fill(0); qLandCF[0]=-tLand;
@@ -3543,7 +3554,7 @@ function calculate(){
       const totalReturn=cashBeforePerf+interimDiv;
       const years=A.fund_period_months/12;
       const hurdleAmount=totalEquity*(Math.pow(1+pct(A.hurdle_rate),years)-1);
-      const profit=totalReturn-totalEquity;
+      const profit=totalReturn-totalEquity; hurdleAmt=hurdleAmount; hurdleProfit=profit;
       if(isFund && profit>hurdleAmount){
         const excess=profit-hurdleAmount;
         qPerfFee[qi]=excess*pct(A.perf_fee_pct);
@@ -3584,7 +3595,7 @@ function calculate(){
   }
 
   if(qPerfFee[lastQ]>0){
-    qExpVAT[lastQ]=qTotalFundExp[lastQ]-qTotalFundExp[lastQ]/V;
+    {const _vb=qTotalFundExp[lastQ]-(Number(A.board_vat)?0:qBoard[lastQ]);qExpVAT[lastQ]=_vb-_vb/V;} // 2026-12-05f: same rule as every other pass and calcWith (board pay carries no VAT unless board_vat)
     qVATRefundExp.fill(0);
     if(Number(A.vat_refund)){
       for(let i=delayQ;i<nq;i++) qVATRefundExp[i]=qExpVAT[i-delayQ];
@@ -3667,7 +3678,7 @@ function calculate(){
     aggrConComponents.push(...projects[pi].conComponents);
     aggrSalesComponents.push(...projects[pi].salesComponents);
   }
-  R={finalShortfall,nq,labels,A,baseLand,tLand,tLandExVAT,tCon,tConExVAT,baseConExVAT,otherConExVAT,tRev,tRevNet,totalSelling,totalFundExpExSell,totalCost,totalCostIncVAT,totalCostExVAT,vatInCost,grossProfit,profitMargin,annualROI,totalDebt,totalInt,ltc,totalDiv,totalPerfFee,totalFundExpExPerf,totalVATNet,roiUH,annROIUH,
+  R={finalShortfall,hurdleAmt,hurdleProfit,nq,labels,A,baseLand,tLand,tLandExVAT,tCon,tConExVAT,baseConExVAT,otherConExVAT,tRev,tRevNet,totalSelling,totalFundExpExSell,totalCost,totalCostIncVAT,totalCostExVAT,vatInCost,grossProfit,profitMargin,annualROI,totalDebt,totalInt,ltc,totalDiv,totalPerfFee,totalFundExpExPerf,totalVATNet,roiUH,annROIUH,
     qGrossSales,qEscrow,qSales,qWafi,qSellExp,qCon,qBaseCon,qDevFee,qContingency,qLicensing,qDesignFee,qInsurance,qSupervision,qMkt,qVATNet,qVATAdvisor,qArrFee,
     qCustody,qSPV,qFundSetup,qAuditor,qSharia,qEngineering,qBoard,qFinAdvisor,qMgmtFee,qAdminFee,qBankMgmt,qPerfFee,qTotalFundExp,
     qInterest,qNetOp,qLandCF,qNetInv,qDSCR,
@@ -3739,7 +3750,7 @@ function renderDashboard(){
     const irr=base?base.irr:0;
     const eqMult=base?base.eqMult:0;
     const maxLP=calcMaxLandPrice();
-    const _hr=pct(R.A.hurdle_rate), _hurNote=Number(R.A.hurdle_rate)>0?'<span class="kpi-pct">'+(irr<_hr?(lang==='ar'?'أقل من حد العائد ':'below the hurdle of '):(lang==='ar'?'يحقق حد العائد ':'meets the hurdle of '))+fP(_hr)+'</span>':'';
+    const _hr=pct(R.A.hurdle_rate), _hurNote=Number(R.A.hurdle_rate)>0?'<span class="kpi-pct">'+(!((base?base.hurdleProfit:R.hurdleProfit)>(base?base.hurdleAmt:R.hurdleAmt))?(lang==='ar'?'أقل من حد العائد ':'below the hurdle of '):(lang==='ar'?'يحقق حد العائد ':'meets the hurdle of '))+fP(_hr)+'</span>':'';
     const vatLabel=Number(R.A.vat_refund)?
       (lang==='ar'?'إجمالي التكاليف (بدون ضريبة)':'Total Cost (ex-VAT)'):
       (lang==='ar'?'إجمالي التكاليف (شامل الضريبة)':'Total Cost (Inclusive of VAT)');
@@ -3749,7 +3760,7 @@ function renderDashboard(){
       {title:DH.invRet,items:[
         [DH.irr,fP(irr)+_hurNote],[DH.eqMult,eqMult.toFixed(2)+'x'],[DH.annROI,fP(R.annualROI)],[DH.totalDiv,kM(R.totalDiv)],[DH.perfFee,kM(perfFee)],[L('Profit to unit holders','ربح حملة الوحدات'),kM(investorMetrics(R).profitUH)]]},
       {title:DH.debtFin,items:R.hasLeaseProjects?
-        [[DH.totalDebt,kM(R.totalDebt)],[DH.ltcRatio,fP(R.ltc)],[DH.dcr,fP(dcr)]]:
+        [[DH.totalDebt,kM(R.totalDebt)],[DH.ltcRatio,fP(R.ltc)],[DH.dcr,dcr.toFixed(2)+'x']]:
         [[DH.totalDebt,kM(R.totalDebt)],[DH.ltcRatio,fP(R.ltc)]]},
       {title:DH.capStruct+' ('+kM(R.capTotal)+')',items:[
         [DH.capCash,kM(R.capCash)+'<span class="kpi-pct">'+fP(R.capTotal?R.capCash/R.capTotal:0)+'</span>'],
@@ -3833,11 +3844,9 @@ function renderDashboard(){
     const wfReturnOfCap=Math.min(wfTotalCash,wfEquity);
     const wfRemaining1=Math.max(0,wfTotalCash-wfReturnOfCap);
     const wfPrefPaid=Math.min(wfRemaining1,wfPrefReturn);
-    const wfGPFee=_vr?perfFee/V:perfFee; // ex-VAT if refunded, inc-VAT otherwise
+    const wfGPFee=perfFee; // 2026-12-05f: the fee the engine pays, so the rows add up (VAT on the fee is backlog B6 / 8.1)
     const wfResidualLP=Math.max(0,wfTotalCash-wfReturnOfCap-wfPrefPaid-perfFee);
-    const gpLabel=_vr?
-      L('3. GP Performance Fee ex-VAT ('+R.A.perf_fee_pct+'%)','3. رسوم أداء المدير بدون ضريبة ('+R.A.perf_fee_pct+'%)'):
-      L('3. GP Performance Fee incl. VAT ('+R.A.perf_fee_pct+'%)','3. رسوم أداء المدير شامل الضريبة ('+R.A.perf_fee_pct+'%)');
+    const gpLabel=L('3. Manager performance fee ('+R.A.perf_fee_pct+'%)','3. رسوم أداء المدير ('+R.A.perf_fee_pct+'%)');
     html+=`<div class="tbl-wrap" style="margin-top:24px"><h3>${L('Waterfall Distribution','توزيع التدفقات النقدية')}</h3>
       <table class="dt" style="font-size:.9rem;width:100%"><thead><tr>
         <th style="text-align:left;min-width:220px">${L('Item','البند')}</th>
@@ -4289,7 +4298,7 @@ function renderSummary(){
   function _fP(v){ return (v*100).toFixed(1)+'%'; }
   const _fcv=RS===R2&&RS._isReforecast; const base=_fcv?RS:calcWith({}), irr=base?base.irr:0, eqMult=base?base.eqMult:0;
   const isAr=lang==='ar';
-  const dateStr=((window.__studyLink&&window.__studyLink.savedAt)?new Date(window.__studyLink.savedAt):new Date()).toLocaleDateString(isAr?'ar-SA':'en-US',{month:'long',year:'numeric'}); // a shared study shows the date it was prepared
+  const dateStr=((window.__studyLink&&window.__studyLink.savedAt)?new Date(window.__studyLink.savedAt):new Date()).toLocaleDateString(isAr?'ar-SA-u-ca-gregory-nu-latn':'en-US',{month:'long',year:'numeric'}); // a shared study shows the date it was prepared
   const loc=escH(AA.project_location||D.project_location||(isAr?'الرياض، المملكة العربية السعودية':'Riyadh, KSA'));
   const _ptKey=AA.project_type||D.project_type||'residential';
   const _ptMap={residential:'ptResidential',commercial:'ptCommercial',mixed:'ptMixed',hospitality:'ptHospitality',industrial:'ptIndustrial',infrastructure:'ptInfra'};
@@ -4460,19 +4469,21 @@ function renderSummary(){
 
   h+=`<div class="es-gap"></div>`;
   h+=`<div class="es-sec"><div class="es-sec-title">${L('Capital Structure','هيكل رأس المال')}</div></div>`;
+  const _xsCap=Math.max(0,(RS.capTotal||0)-(RS.totalCost||0));
   h+=`<table class="es-tbl es-tbl3" dir="${tblDir}">`;
   [[L('Equity (Cash)','نقد المستثمرين'),fU(fmt(RS.capCash),cur),_fP(capPcts.cash)],
    [L('In-Kind','حصص عينية'),fU(fmt(RS.capInKind),cur),_fP(capPcts.ik)],
    [L('Off-Plan Sales','مبيعات على الخارطة')+((Number(AA.offplan_cap)||0)>0?`<small style="font-weight:400;opacity:.75"> (${L('cap','سقف')} ${fmt(Number(AA.offplan_cap))})</small>`:''),fU(fmt(RS.capOffPlan),cur),_fP(capPcts.op)],
    [L('Bank Debt','تمويل بنكي'),fU(fmt(RS.capDebt),cur),_fP(capPcts.debt)],
-   ...(()=>{const ug=(RS._fundingGap||[]).reduce((x,y)=>x+y,0);return ug>1e3?[[L('Funding gap (unfunded)','فجوة تمويل (غير ممولة)'),fU(fmt(ug),cur),'']]:[];})()
+   ...(()=>{const ug=(RS._fundingGap||[]).reduce((x,y)=>x+y,0);return ug>1e3?[[L('Funding gap (unfunded)','فجوة تمويل (غير ممولة)'),fU(fmt(ug),cur),'']]:[];})(),
+   ...(_xsCap>1?[[L('Less: capital beyond total costs','ناقص: رأس مال يزيد على التكاليف'),fU(fmt(-_xsCap),cur),'']]:[]) // 2026-12-05f: equity + in-kind above total costs is shown, so total investment = total costs
   ].forEach(([l,v,pc])=>{
     if(isAr) h+=`<tr><td class="es-lbl">${l}</td><td class="es-pct" dir="${numDir}">${pc}</td><td class="es-val" dir="${numDir}">${v}</td></tr>`;
     else h+=`<tr><td class="es-lbl">${l}</td><td class="es-val" dir="${numDir}">${v}</td><td class="es-pct" dir="${numDir}">${pc}</td></tr>`;
   });
   h+=`</table>`;
   h+=`<div class="es-total"><span>${L('FUND CAPITAL','رأس مال الصندوق')}</span><span>${fmt(RS.capCash+RS.capInKind)}</span></div>`;
-  h+=`<div class="es-total-inv"><span>${L('TOTAL INVESTMENT','إجمالي الاستثمار')}</span><span>${fmt(RS.capTotal)}</span></div>`;
+  h+=`<div class="es-total-inv"><span>${L('TOTAL INVESTMENT','إجمالي الاستثمار')}</span><span>${fmt(RS.capTotal-_xsCap)}</span></div>`;
   h+=`</div></div>`;
 
   // Footer
@@ -4558,7 +4569,9 @@ function renderSummary(){
    h+=row(L('First distribution','أول توزيع'),qL(im.firstQ));
    h+=row(L('Money back in full by','استرداد كامل المدفوع في'),qL(im.paybackQ));
    h+=row(L('Hurdle','حد العائد'),hr+'% '+L('a year','سنوياً'));
-   h+=row(L('Hurdle reached','تحقيق حد العائد'),hr<=0?'-':(irr>=hr/100?L('Yes','نعم'):L('No','لا')+' ('+_fP(irr)+')'));
+   {const hp=(base&&base.hurdleProfit!=null)?base.hurdleProfit:RS.hurdleProfit, ha=(base&&base.hurdleAmt!=null)?base.hurdleAmt:RS.hurdleAmt; // the fee's own test: profit over the term vs contributions compounded at the hurdle
+   h+=row(L('Profit needed for the hurdle','الربح المطلوب لبلوغ حد العائد'),hr<=0?'-':fU(fmt(ha),cur));
+   h+=row(L('Hurdle reached','تحقيق حد العائد'),hr<=0?'-':(hp>ha?L('Yes','نعم'):L('No','لا')));}
    h+=row(L('Performance fee to the manager','رسوم أداء المدير'),fU(fmt(im.fee),cur));
    h+=`</table><div class="es-note">${L('The fee is paid only on profit above the hurdle. Money in counts cash and in-kind contributions.','تُدفع الرسوم على الربح فوق حد العائد فقط. المدفوع يشمل المساهمات النقدية والعينية.')}</div></div>`;
    // If sales are late (8.11)
@@ -5900,7 +5913,7 @@ function _rfNorm(){const d=defaultRF();for(const k in d) if(reforecastSettings[k
 // shifts schedules, adds one-off items or overrides assumptions, and only while it is running.
 // ═══════════════════════════════════════════════════════════════════════════════════════
 var _SKETCH=null; // set only while a sketch runs
-const BUILD='2026-12-05e';
+const BUILD='2026-12-05f';
 (function(){const e=document.querySelector('.footer .build');if(e)e.textContent='· build '+BUILD;})(); // footer label always shows BUILD
 const SK_LINES=[['equity','Equity injection (cash)','ضخ رأس المال (نقد)'],['land','Land price','سعر الأرض'],['brokerage','Brokerage','السعي'],['rett','RETT','ضريبة التصرفات'],['fund_setup','Fund setup','تأسيس الصندوق'],['spv','SPV setup','تأسيس الشركة'],['fin_advisor','Financial advisor','المستشار المالي'],['arr_fee','Arrangement fee','رسوم الترتيب'],['bank_mgmt','Bank management fee','رسوم إدارة البنك'],['custody','Custody','الحفظ'],['auditor','Auditor','المحاسب القانوني'],['sharia','Sharia committee','الهيئة الشرعية'],['engineering','Engineering consultant','الاستشاري الهندسي'],['board','Board compensation','مكافآت المجلس'],['base_con','Base construction','تكاليف البناء'],['dev_fee','Developer fee','رسوم التطوير'],['contingency','Contingency','احتياطي الطوارئ'],['design','Design fee','رسوم التصميم'],['supervision','Supervision fee','رسوم الإشراف'],['licensing','Licensing fee','رسوم الترخيص'],['insurance','Insurance','التأمين'],['marketing','Marketing','التسويق'],['revenue','Sales revenue','إيرادات المبيعات']];
 const SK_SCHED={base_con:'schBaseCon',dev_fee:'schDevFee',contingency:'schContingency',design:'schDesign',supervision:'schSupervision',licensing:'schLicensing',insurance:'schInsurance',marketing:'schMarketing',revenue:'salesSchedule'};
@@ -6107,7 +6120,7 @@ function applyBaselineLock(){
   _rfNorm(); const p=document.getElementById('p-assumptions'); if(!p) return;
   const b=reforecastSettings.baseline; const old=document.getElementById('baselineBar'); if(old) old.remove();
   const bar=document.createElement('div'); bar.id='baselineBar'; bar.className='baseline-bar'+(b?' locked':'');
-  bar.innerHTML=b?`<span>${ico('lock')} ${lang==='ar'?'خط الأساس مقفل منذ':'Baseline locked on'} ${new Date(b.lockedAt).toLocaleDateString()} — ${lang==='ar'?'التعديلات المستقبلية تتم من تبويب التوقع في التشغيل والمتابعة':'future changes are made in Operations → Forecast'}</span><button onclick="lockBaseline()">${lang==='ar'?'إلغاء القفل':'Unlock'}</button>`
+  bar.innerHTML=b?`<span>${ico('lock')} ${lang==='ar'?'خط الأساس مقفل منذ':'Baseline locked on'} ${fmtDate(new Date(b.lockedAt))} — ${lang==='ar'?'التعديلات المستقبلية تتم من تبويب التوقع في التشغيل والمتابعة':'future changes are made in Operations → Forecast'}</span><button onclick="lockBaseline()">${lang==='ar'?'إلغاء القفل':'Unlock'}</button>`
     :`<span>${lang==='ar'?'هذه افتراضات دراسة الجدوى. عند إطلاق الصندوق اقفلها كخط أساس لقياس الانحرافات.':'These are the feasibility assumptions. When the fund launches, lock them as the baseline for variance tracking.'}</span><button onclick="lockBaseline()">${ico('lock')} ${lang==='ar'?'قفل كخط أساس':'Lock as baseline'}</button>`;
   p.prepend(bar);
   if(b){ p.querySelectorAll('input,select,button.sch-btn,button.add-btn').forEach(el=>{ if(!bar.contains(el)) el.disabled=true; }); }
@@ -6129,7 +6142,8 @@ function _investorIRR(A,nq,qContrib,qDist){
   const D_=_irrDates(A,nq), yf=d=>(d-D_.sd)/86400000/365, cf=[], t=[];
   for(let i=0;i<nq;i++){const c=Number((qContrib||[])[i])||0, v=Number((qDist||[])[i])||0;
     if(c){cf.push(-c);t.push(yf(D_.start[i]));} if(v){cf.push(v);t.push(yf(D_.end[i]));}}
-  if(!(cf.some(v=>v>0)&&cf.some(v=>v<0))) return 0;
+  if(!cf.some(v=>v<0)) return 0;
+  if(!cf.some(v=>v>0)) return -1; // 2026-12-05f: nothing comes back = investors lose everything (−100%), not 0%
   const npv=r=>{let s=0;for(let k=0;k<cf.length;k++)s+=cf[k]/Math.pow(1+r,t[k]);return s;};
   const brackets=[[-0.99,1],[-0.99,10],[-0.99,100]]; let lo=null,hi=null;
   for(const [a,b] of brackets){const na=npv(a),nb=npv(b);if(isFinite(na)&&isFinite(nb)&&na*nb<=0){lo=a;hi=b;break;}}
@@ -6234,7 +6248,7 @@ function opsBlocks(blocks){ // [[id,label,renderFn]] → in-section jump bar + s
 }
 let opsSection='overview', opsView='forecast'; // opsView: baseline | forecast | both
 const OPS_T={
-  en:{gTotal:'Total',vat:'VAT',nav:'NAV',vRecorded:'Recorded',vClaimed:'Claimed',vAccepted:'Accepted',vPaid:'paid',vOverdue:'payment overdue',vDue:'payment due',vReceived:'refund received',vLate:'refund late',vClaimed:'claim filed',vUnfiled:'not filed',vOpen:'open',vStrict:'Closed quarters use the actual VAT cash from the log (refunds received, payments to ZATCA); refunds still outstanding are forecast at their expected month.',vLenient:'No VAT-bearing payments yet — plan VAT mechanics apply. Import payments with a VAT column, or add VAT received / VAT paid rows.',vInput:'Input VAT paid',vInputSub:'on cost payments (estimated at the fund rate where not entered)',vOutput:'Output VAT collected',vOutputSub:'on sales, only where entered',vRecv:'Refunds received',vPaidZ:'paid to ZATCA',vRecvbl:'VAT receivable',vRecvblSub:'still to come back from ZATCA',vRett:'RETT refund receivable',vRettSub:'RETT paid',vChart:'Cumulative input VAT vs refunds received',vCal:'Filing calendar & alerts',vRule:'Monthly filer: return and any payment are due by the end of the following month. Refund expected {m} months after the period (fund assumption; change it in Feasibility → VAT refund period). Mark a claim as filed to stop the filing alert.',vTable:'VAT position by month',vMonthly:'monthly',vMonth:'Month',vInCon:'Input VAT — development',vInExp:'Input VAT — fund',vNet:'Net position',vDueDate:'Return due',vFiled:'Filed on / paid',vRefundExp:'Refund expected',vStatus:'Status',vPay:'to pay',vClaim:'refund claim',vEditor:'VAT per payment',vGross:'Gross',vVat:'VAT (edit)',vNetAmt:'Net',vEditorNote:'Leave blank to use the estimate (gross × 15/115 for VAT-able categories; zero for land, RETT, licences, interest). Enter 0 for exempt invoices and the actual VAT for sales invoices that carry VAT.',nBasis:'Cost basis: land, brokerage and RETT at cost; construction in progress at cost; cash, VAT and RETT receivables; less loan and any accruals. Enter a valuer’s mark to override a quarter.',nUnitPrice:'Unit price at inception (SAR)',nNav:'NAV',nNavU:'NAV per unit',nUnits:'units',nAssets:'Total assets',nLoan:'Loan balance',nNavEnd:'NAV at fund end (forecast)',nNavUEnd:'per unit',nChart:'NAV per unit — plan vs actual vs forecast',nUnit:'unit',nBridge:'NAV statement',nLand:'Land (incl. brokerage & RETT)',nCip:'Construction in progress',nCash:'Cash',nVatRec:'VAT receivable',nRettRec:'RETT receivable',nOther:'Other assets / receivables',nAccrFee:'Accrued management fee',nAccrPerf:'Performance fee provision',nPayables:'Payables & accruals',nStatement:'Quarterly NAV statement',nStmtSub:'closed quarters actual · open quarters forecast',nMarkLand:'↳ valuer’s mark — land',nMarkCip:'↳ valuer’s mark — CIP',nPlanU:'Plan NAV per unit',nNote:'A valuer’s mark carries forward to later quarters (plus costs added after it) until the next mark. Units = paid-in equity (cash + in-kind) ÷ unit price. Plan NAV per unit uses the baseline’s book NAV with the same unit price. NAV is before performance fee unless you enter a provision. Valuer’s marks and accruals are saved with the project.',fDrawTbl:'Drawdowns & repayments — plan vs actual',fPlanDraw:'Plan draw',fActDraw:'Actual draw',fPlanRepay:'Plan repay',fActRepay:'Actual repay',fPlanBal:'Plan balance',fBal:'Balance',fPlanInt:'Plan profit',fActInt:'Actual profit',fUndrawn:'Undrawn facility',fDrawnToDate:'Drawn to date',fPlanToDate:'plan to date',fFees:'Bank fees (arrangement + management)',overview:'Overview',costs:'Costs',sales:'Sales',financing:'Financing',scenarios:'Scenarios & reports',reports:'Reports',atComp:'At completion',soldT:'Collected',asof:'As of',closed:'closed',toEnd:'months to fund end',baseline:'Baseline',forecast:'Forecast',both:'Both',
+  en:{gTotal:'Total',vat:'VAT',nav:'NAV',vRecorded:'Recorded',vClaimed:'Claimed',vAccepted:'Accepted',vPaid:'paid',vOverdue:'payment overdue',vDue:'payment due',vReceived:'refund received',vLate:'refund late',vFiled:'claim filed',vUnfiled:'not filed',vOpen:'open',vStrict:'Closed quarters use the actual VAT cash from the log (refunds received, payments to ZATCA); refunds still outstanding are forecast at their expected month.',vLenient:'No VAT-bearing payments yet — plan VAT mechanics apply. Import payments with a VAT column, or add VAT received / VAT paid rows.',vInput:'Input VAT paid',vInputSub:'on cost payments (estimated at the fund rate where not entered)',vOutput:'Output VAT collected',vOutputSub:'on sales, only where entered',vRecv:'Refunds received',vPaidZ:'paid to ZATCA',vRecvbl:'VAT receivable',vRecvblSub:'still to come back from ZATCA',vRett:'RETT refund receivable',vRettSub:'RETT paid',vChart:'Cumulative input VAT vs refunds received',vCal:'Filing calendar & alerts',vRule:'Monthly filer: return and any payment are due by the end of the following month. Refund expected {m} months after the period (fund assumption; change it in Feasibility → VAT refund period). Mark a claim as filed to stop the filing alert.',vTable:'VAT position by month',vMonthly:'monthly',vMonth:'Month',vInCon:'Input VAT — development',vInExp:'Input VAT — fund',vNet:'Net position',vDueDate:'Return due',vFiled:'Filed on / paid',vRefundExp:'Refund expected',vStatus:'Status',vPay:'to pay',vClaim:'refund claim',vEditor:'VAT per payment',vGross:'Gross',vVat:'VAT (edit)',vNetAmt:'Net',vEditorNote:'Leave blank to use the estimate (gross × 15/115 for VAT-able categories; zero for land, RETT, licences, interest). Enter 0 for exempt invoices and the actual VAT for sales invoices that carry VAT.',nBasis:'Cost basis: land, brokerage and RETT at cost; construction in progress at cost; cash, VAT and RETT receivables; less loan and any accruals. Enter a valuer’s mark to override a quarter.',nUnitPrice:'Unit price at inception (SAR)',nNav:'NAV',nNavU:'NAV per unit',nUnits:'units',nAssets:'Total assets',nLoan:'Loan balance',nNavEnd:'NAV at fund end (forecast)',nNavUEnd:'per unit',nChart:'NAV per unit — plan vs actual vs forecast',nUnit:'unit',nBridge:'NAV statement',nLand:'Land (incl. brokerage & RETT)',nCip:'Construction in progress',nCash:'Cash',nVatRec:'VAT receivable',nRettRec:'RETT receivable',nOther:'Other assets / receivables',nAccrFee:'Accrued management fee',nAccrPerf:'Performance fee provision',nPayables:'Payables & accruals',nStatement:'Quarterly NAV statement',nStmtSub:'closed quarters actual · open quarters forecast',nMarkLand:'↳ valuer’s mark — land',nMarkCip:'↳ valuer’s mark — CIP',nPlanU:'Plan NAV per unit',nNote:'A valuer’s mark carries forward to later quarters (plus costs added after it) until the next mark. Units = paid-in equity (cash + in-kind) ÷ unit price. Plan NAV per unit uses the baseline’s book NAV with the same unit price. NAV is before performance fee unless you enter a provision. Valuer’s marks and accruals are saved with the project.',fDrawTbl:'Drawdowns & repayments — plan vs actual',fPlanDraw:'Plan draw',fActDraw:'Actual draw',fPlanRepay:'Plan repay',fActRepay:'Actual repay',fPlanBal:'Plan balance',fBal:'Balance',fPlanInt:'Plan profit',fActInt:'Actual profit',fUndrawn:'Undrawn facility',fDrawnToDate:'Drawn to date',fPlanToDate:'plan to date',fFees:'Bank fees (arrangement + management)',overview:'Overview',costs:'Costs',sales:'Sales',financing:'Financing',scenarios:'Scenarios & reports',reports:'Reports',atComp:'At completion',soldT:'Collected',asof:'As of',closed:'closed',toEnd:'months to fund end',baseline:'Baseline',forecast:'Forecast',both:'Both',
     spend:'Spend to date',plan:'plan',fac:'Cost lines at completion',vsBase:'vs baseline',irr:'IRR',sales_:'Sales',sold:'sold',close:'Close',calcFirst:'Calculate the model first (Feasibility) to open Operations.',
     costComplete:'Cost complete',timeElapsed:'time elapsed',committed:'Committed',ofFac:'of forecast at completion',cashLoan:'Cash & loan',atCut:'at cutoff',eqMult:'Equity multiple',dist:'Distributions',
     scurve:'Cumulative cost — plan vs actual vs forecast',ssales:'Cumulative sales — plan vs actual vs forecast',decide:'What needs a decision',items:'items',nothing:'Nothing pending — all closed-quarter variances have a treatment.',
@@ -6248,7 +6262,7 @@ const OPS_T={
     scen:'Scenarios',scenName:'Scenario',mult:'Multiple',peakD:'Peak debt',addScen:'＋ New scenario',scenHint:'A scenario is a set of extra changes on top of the current forecast (e.g. saibor 9.5).',current:'Current forecast',
     packs:'Reporting packs for',investor:'Investor pack',investorD:'Executive summary in teaser style — costs ex recoverable taxes, no internal detail.',ic:'IC pack',icD:'Baseline vs actual vs forecast, variances, IRR bridge, scenarios and commentary.',lender:'Financer pack',lenderD:'Sources & uses, quarterly cash-flow statement with actuals to date, loan schedule and covenant tests.',open:'Open',commentary:'Commentary (draft from the variances — edit before issuing)',
     addPay:'Add payments',closeDrawer:'Done'},
-  ar:{gTotal:'الإجمالي',vat:'الضريبة',nav:'صافي الأصول',vRecorded:'مسجّل',vClaimed:'مُطالَب به',vAccepted:'مقبول',vPaid:'مدفوع',vOverdue:'دفع متأخر',vDue:'دفع مستحق',vReceived:'تم الاسترداد',vLate:'استرداد متأخر',vClaimed:'قُدّم الطلب',vUnfiled:'لم يُقدّم',vOpen:'مفتوح',vStrict:'الأرباع المقفلة تستخدم النقد الضريبي الفعلي من السجل (الاستردادات المستلمة والمدفوع للزكاة والضريبة)؛ الاستردادات المتبقية تُتوقع في شهرها المتوقع.',vLenient:'لا توجد دفعات تحمل ضريبة بعد — تُطبّق آلية الخطة. استورد الدفعات مع عمود الضريبة أو أضف صفوف ضريبة مستردة / ضريبة مدفوعة.',vInput:'ضريبة المدخلات المدفوعة',vInputSub:'على دفعات التكاليف (مقدّرة بنسبة الصندوق حيث لم تُدخل)',vOutput:'ضريبة المخرجات المحصّلة',vOutputSub:'على المبيعات، حيث أُدخلت فقط',vRecv:'الاستردادات المستلمة',vPaidZ:'المدفوع للهيئة',vRecvbl:'ضريبة مستحقة الاسترداد',vRecvblSub:'لم تُسترد بعد من الهيئة',vRett:'استرداد ضريبة التصرفات المستحق',vRettSub:'ضريبة التصرفات المدفوعة',vChart:'ضريبة المدخلات التراكمية مقابل الاستردادات',vCal:'تقويم الإقرارات والتنبيهات',vRule:'إقرار شهري: يُقدّم الإقرار ويُدفع المستحق حتى نهاية الشهر التالي. الاسترداد متوقع بعد {m} أشهر من الفترة (افتراض الصندوق؛ يُعدّل في دراسة الجدوى ← فترة الاسترداد الضريبي). سجّل تقديم الطلب لإيقاف تنبيه التقديم.',vTable:'الموقف الضريبي حسب الشهر',vMonthly:'شهري',vMonth:'الشهر',vInCon:'ضريبة مدخلات — التطوير',vInExp:'ضريبة مدخلات — الصندوق',vNet:'صافي الموقف',vDueDate:'موعد الإقرار',vFiled:'قُدّم في / دُفع',vRefundExp:'الاسترداد المتوقع',vStatus:'الحالة',vPay:'للدفع',vClaim:'طلب استرداد',vEditor:'الضريبة لكل دفعة',vGross:'الإجمالي',vVat:'الضريبة (تعديل)',vNetAmt:'الصافي',vEditorNote:'اتركه فارغاً لاستخدام التقدير (الإجمالي × 15/115 للبنود الخاضعة؛ صفر للأرض وضريبة التصرفات والرخص وتكاليف التمويل). أدخل 0 للفواتير المعفاة والضريبة الفعلية لفواتير المبيعات الخاضعة.',nBasis:'أساس التكلفة: الأرض والسعي وضريبة التصرفات بالتكلفة؛ الأعمال تحت التنفيذ بالتكلفة؛ النقد والضرائب المستحقة الاسترداد؛ ناقص التمويل وأي استحقاقات. أدخل تقييم المقيّم لتجاوز ربع معين.',nUnitPrice:'سعر الوحدة عند التأسيس (ريال)',nNav:'صافي قيمة الأصول',nNavU:'صافي قيمة الوحدة',nUnits:'وحدة',nAssets:'إجمالي الأصول',nLoan:'رصيد التمويل',nNavEnd:'صافي الأصول عند نهاية الصندوق (توقع)',nNavUEnd:'للوحدة',nChart:'صافي قيمة الوحدة — الخطة مقابل الفعلي مقابل التوقع',nUnit:'وحدة',nBridge:'قائمة صافي الأصول',nLand:'الأرض (شاملة السعي وضريبة التصرفات)',nCip:'أعمال تحت التنفيذ',nCash:'النقد',nVatRec:'ضريبة مستحقة الاسترداد',nRettRec:'ضريبة تصرفات مستحقة الاسترداد',nOther:'أصول / ذمم أخرى',nAccrFee:'رسوم إدارة مستحقة',nAccrPerf:'مخصص رسوم الأداء',nPayables:'ذمم دائنة واستحقاقات',nStatement:'قائمة صافي الأصول الربعية',nStmtSub:'الأرباع المقفلة فعلي · المفتوحة توقع',nMarkLand:'↳ تقييم المقيّم — الأرض',nMarkCip:'↳ تقييم المقيّم — الأعمال',nPlanU:'صافي قيمة الوحدة بالخطة',nNote:'تقييم المقيّم يستمر للأرباع اللاحقة (زائد التكاليف المضافة بعده) حتى التقييم التالي. الوحدات = رأس المال المدفوع (نقدي + عيني) ÷ سعر الوحدة. صافي قيمة الوحدة بالخطة يستخدم صافي الأصول الدفتري لخط الأساس بنفس سعر الوحدة. صافي الأصول قبل رسوم الأداء ما لم تُدخل مخصصاً. تُحفظ تقييمات المقيّم والاستحقاقات مع المشروع.',fDrawTbl:'السحوبات والسداد — الخطة مقابل الفعلي',fPlanDraw:'سحب الخطة',fActDraw:'السحب الفعلي',fPlanRepay:'سداد الخطة',fActRepay:'السداد الفعلي',fPlanBal:'رصيد الخطة',fBal:'الرصيد',fPlanInt:'أرباح الخطة',fActInt:'الأرباح الفعلية',fUndrawn:'غير المسحوب من التسهيل',fDrawnToDate:'المسحوب حتى تاريخه',fPlanToDate:'الخطة حتى تاريخه',fFees:'رسوم البنك (ترتيب + إدارة)',overview:'نظرة عامة',costs:'التكاليف',sales:'المبيعات',financing:'التمويل',scenarios:'السيناريوهات والتقارير',reports:'التقارير',atComp:'عند الاكتمال',soldT:'المحصّل',asof:'كما في',closed:'مقفل',toEnd:'شهراً حتى نهاية الصندوق',baseline:'خط الأساس',forecast:'التوقع',both:'كلاهما',
+  ar:{gTotal:'الإجمالي',vat:'الضريبة',nav:'صافي الأصول',vRecorded:'مسجّل',vClaimed:'مُطالَب به',vAccepted:'مقبول',vPaid:'مدفوع',vOverdue:'دفع متأخر',vDue:'دفع مستحق',vReceived:'تم الاسترداد',vLate:'استرداد متأخر',vFiled:'قُدّم الطلب',vUnfiled:'لم يُقدّم',vOpen:'مفتوح',vStrict:'الأرباع المقفلة تستخدم النقد الضريبي الفعلي من السجل (الاستردادات المستلمة والمدفوع للزكاة والضريبة)؛ الاستردادات المتبقية تُتوقع في شهرها المتوقع.',vLenient:'لا توجد دفعات تحمل ضريبة بعد — تُطبّق آلية الخطة. استورد الدفعات مع عمود الضريبة أو أضف صفوف ضريبة مستردة / ضريبة مدفوعة.',vInput:'ضريبة المدخلات المدفوعة',vInputSub:'على دفعات التكاليف (مقدّرة بنسبة الصندوق حيث لم تُدخل)',vOutput:'ضريبة المخرجات المحصّلة',vOutputSub:'على المبيعات، حيث أُدخلت فقط',vRecv:'الاستردادات المستلمة',vPaidZ:'المدفوع للهيئة',vRecvbl:'ضريبة مستحقة الاسترداد',vRecvblSub:'لم تُسترد بعد من الهيئة',vRett:'استرداد ضريبة التصرفات المستحق',vRettSub:'ضريبة التصرفات المدفوعة',vChart:'ضريبة المدخلات التراكمية مقابل الاستردادات',vCal:'تقويم الإقرارات والتنبيهات',vRule:'إقرار شهري: يُقدّم الإقرار ويُدفع المستحق حتى نهاية الشهر التالي. الاسترداد متوقع بعد {m} أشهر من الفترة (افتراض الصندوق؛ يُعدّل في دراسة الجدوى ← فترة الاسترداد الضريبي). سجّل تقديم الطلب لإيقاف تنبيه التقديم.',vTable:'الموقف الضريبي حسب الشهر',vMonthly:'شهري',vMonth:'الشهر',vInCon:'ضريبة مدخلات — التطوير',vInExp:'ضريبة مدخلات — الصندوق',vNet:'صافي الموقف',vDueDate:'موعد الإقرار',vFiled:'قُدّم في / دُفع',vRefundExp:'الاسترداد المتوقع',vStatus:'الحالة',vPay:'للدفع',vClaim:'طلب استرداد',vEditor:'الضريبة لكل دفعة',vGross:'الإجمالي',vVat:'الضريبة (تعديل)',vNetAmt:'الصافي',vEditorNote:'اتركه فارغاً لاستخدام التقدير (الإجمالي × 15/115 للبنود الخاضعة؛ صفر للأرض وضريبة التصرفات والرخص وتكاليف التمويل). أدخل 0 للفواتير المعفاة والضريبة الفعلية لفواتير المبيعات الخاضعة.',nBasis:'أساس التكلفة: الأرض والسعي وضريبة التصرفات بالتكلفة؛ الأعمال تحت التنفيذ بالتكلفة؛ النقد والضرائب المستحقة الاسترداد؛ ناقص التمويل وأي استحقاقات. أدخل تقييم المقيّم لتجاوز ربع معين.',nUnitPrice:'سعر الوحدة عند التأسيس (ريال)',nNav:'صافي قيمة الأصول',nNavU:'صافي قيمة الوحدة',nUnits:'وحدة',nAssets:'إجمالي الأصول',nLoan:'رصيد التمويل',nNavEnd:'صافي الأصول عند نهاية الصندوق (توقع)',nNavUEnd:'للوحدة',nChart:'صافي قيمة الوحدة — الخطة مقابل الفعلي مقابل التوقع',nUnit:'وحدة',nBridge:'قائمة صافي الأصول',nLand:'الأرض (شاملة السعي وضريبة التصرفات)',nCip:'أعمال تحت التنفيذ',nCash:'النقد',nVatRec:'ضريبة مستحقة الاسترداد',nRettRec:'ضريبة تصرفات مستحقة الاسترداد',nOther:'أصول / ذمم أخرى',nAccrFee:'رسوم إدارة مستحقة',nAccrPerf:'مخصص رسوم الأداء',nPayables:'ذمم دائنة واستحقاقات',nStatement:'قائمة صافي الأصول الربعية',nStmtSub:'الأرباع المقفلة فعلي · المفتوحة توقع',nMarkLand:'↳ تقييم المقيّم — الأرض',nMarkCip:'↳ تقييم المقيّم — الأعمال',nPlanU:'صافي قيمة الوحدة بالخطة',nNote:'تقييم المقيّم يستمر للأرباع اللاحقة (زائد التكاليف المضافة بعده) حتى التقييم التالي. الوحدات = رأس المال المدفوع (نقدي + عيني) ÷ سعر الوحدة. صافي قيمة الوحدة بالخطة يستخدم صافي الأصول الدفتري لخط الأساس بنفس سعر الوحدة. صافي الأصول قبل رسوم الأداء ما لم تُدخل مخصصاً. تُحفظ تقييمات المقيّم والاستحقاقات مع المشروع.',fDrawTbl:'السحوبات والسداد — الخطة مقابل الفعلي',fPlanDraw:'سحب الخطة',fActDraw:'السحب الفعلي',fPlanRepay:'سداد الخطة',fActRepay:'السداد الفعلي',fPlanBal:'رصيد الخطة',fBal:'الرصيد',fPlanInt:'أرباح الخطة',fActInt:'الأرباح الفعلية',fUndrawn:'غير المسحوب من التسهيل',fDrawnToDate:'المسحوب حتى تاريخه',fPlanToDate:'الخطة حتى تاريخه',fFees:'رسوم البنك (ترتيب + إدارة)',overview:'نظرة عامة',costs:'التكاليف',sales:'المبيعات',financing:'التمويل',scenarios:'السيناريوهات والتقارير',reports:'التقارير',atComp:'عند الاكتمال',soldT:'المحصّل',asof:'كما في',closed:'مقفل',toEnd:'شهراً حتى نهاية الصندوق',baseline:'خط الأساس',forecast:'التوقع',both:'كلاهما',
     spend:'المنفق حتى الآن',plan:'الخطة',fac:'بنود التكلفة عند الاكتمال',vsBase:'مقابل خط الأساس',irr:'العائد الداخلي',sales_:'المبيعات',sold:'مباع',close:'إقفال',calcFirst:'احسب النموذج أولاً من دراسة الجدوى لفتح التشغيل.',
     costComplete:'اكتمال التكلفة',timeElapsed:'الزمن المنقضي',committed:'الالتزامات',ofFac:'من التكلفة عند الاكتمال',cashLoan:'النقد والتمويل',atCut:'عند الإقفال',eqMult:'مضاعف رأس المال',dist:'التوزيعات',
     scurve:'التكلفة التراكمية — الخطة مقابل الفعلي مقابل التوقع',ssales:'المبيعات التراكمية — الخطة مقابل الفعلي مقابل التوقع',decide:'ما يحتاج قراراً',items:'بنود',nothing:'لا يوجد معلق — كل انحرافات الأرباع المقفلة لها معالجة.',
@@ -6271,9 +6285,9 @@ function fundNQ(){return Math.floor((Number(D.fund_period_months)||0)/3)||8;} //
 function fundEndDate(){const sd=new Date(D.start_date||'2026-01-01');return new Date(Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth()+(Number(D.fund_period_months)||0),sd.getUTCDate()-1));}
 function qEndDate(i){const sd=new Date(D.start_date||'2026-01-01');const d=new Date(Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth()+3*(i+1),sd.getUTCDate()-1));const nq=fundNQ();if(i===nq-1)return fundEndDate();return d;} // quarters past the baseline term (forecast extension) keep advancing
 function qStartDate(i){const sd=new Date(D.start_date||'2026-01-01');return new Date(Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth()+3*i,sd.getUTCDate()));}
-function fmtDateS(d){return d.toLocaleDateString(lang==='ar'?'ar-SA-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'2-digit'});}
+function fmtDateS(d){return d.toLocaleDateString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',year:'2-digit'});}
 function qLabel(i){return 'Q'+(i+1)+' · '+fmtDateS(qEndDate(i));}
-function fmtDate(d){return d.toLocaleDateString(lang==='ar'?'ar-SA-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function fmtDate(d){return d.toLocaleDateString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'});}
 
 // ---- state helpers ----
 function opsCats(){const isFund=Number(R.A.is_fund);return ACT_CATS.filter(c=>!c.fundOnly||isFund).filter(c=>!c.actualOnly&&!c.fin);}
@@ -6608,9 +6622,9 @@ function setPayVAT(id,v){const p=actuals.find(x=>x.id===id);if(!p)return;if(v===
 function _mkey(p){if(p.date&&/^\d{4}-\d{2}/.test(p.date))return p.date.slice(0,7);const sd=new Date(D.start_date||'2026-01-01');const d=new Date(Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth()+3*p.quarter+2,1));return d.toISOString().slice(0,7);}
 function _mAdd(key,n){const [y,m]=key.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7);}
 function _mEnd(key){const [y,m]=key.split('-').map(Number);return new Date(Date.UTC(y,m,0));}
-function _mLabel(key){const d=_mEnd(key);return d.toLocaleDateString(lang==='ar'?'ar-SA-u-nu-latn':'en-GB',{month:'short',year:'numeric'});}
+function _mLabel(key){const d=_mEnd(key);return d.toLocaleDateString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'short',year:'numeric'});}
 function _mToQ(key){const sd=new Date(D.start_date||'2026-01-01');const [y,m]=key.split('-').map(Number);const months=(y-sd.getUTCFullYear())*12+(m-1-sd.getUTCMonth());const nq=fundNQ();return Math.min(nq-1,Math.max(0,Math.floor(months/3)));}
-function _addMonths(iso,n){const d=new Date(iso);d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,10);}
+function _addMonths(iso,n){const d=new Date(iso),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return d.toISOString().slice(0,10);} // 31 Mar + 1 = 30 Apr, not 1 May
 function _refundMonths(){return Math.max(1,Number(D.vat_refund_months)||3);}
 
 // One claim per quarter. q → {recorded, est, out, sub, submitted, rejected, accepted, confirmed, received, expected, status, months, invoices, payments}
@@ -7672,7 +7686,10 @@ function opsFinancing(){
 function addChange(){const sel=document.getElementById('chgParam'),v=document.getElementById('chgVal').value,why=document.getElementById('chgWhy').value; if(!sel.value||v==='')return; setOpsOverride(sel.value,v); reforecastSettings.reasons=reforecastSettings.reasons||{}; if(why) reforecastSettings.reasons[sel.value]=why; opsRefresh();}
 function removeChange(k){delete reforecastSettings.assumptionOverrides[k]; if(reforecastSettings.reasons) delete reforecastSettings.reasons[k]; opsRefresh();}
 function evalScenario(extra){const save=JSON.parse(JSON.stringify(reforecastSettings.assumptionOverrides)),saveR2=R2;Object.assign(reforecastSettings.assumptionOverrides,extra);let out=null;try{runReforecast();out={irr:R2.irr,eq:R2.eqMult,peak:R2.peakDebt,div:R2.totalDiv,cost:R2.totalCost};}catch(e){}finally{reforecastSettings.assumptionOverrides=save;R2=saveR2;}return out;}
-function addScenario(){const name=document.getElementById('scName').value.trim(),txt=document.getElementById('scDef').value.trim();if(!name||!txt)return;const ov={};txt.split(',').forEach(p=>{const [k,v]=p.split('=').map(x=>x.trim());if(k&&v!==undefined&&!isNaN(Number(v)))ov[k]=Number(v);});reforecastSettings.scenarios=reforecastSettings.scenarios||[];reforecastSettings.scenarios.push({name,ov});renderOps();}
+// Scenario terms in plain words (2026-12-05f): "SAIBOR 9.5, fund period 30" or the field name ("saibor=9.5"); unknown terms are reported, not dropped
+const SCEN_ALIAS={'saibor':'saibor','سايبور':'saibor','margin':'margin','bank margin':'margin','الهامش':'margin','هامش البنك':'margin','fund period':'fund_period_months','period':'fund_period_months','مدة الصندوق':'fund_period_months','المدة':'fund_period_months','hurdle':'hurdle_rate','حد العائد':'hurdle_rate','performance fee':'perf_fee_pct','رسوم الأداء':'perf_fee_pct','equity':'equity','رأس المال':'equity','vat':'vat_rate','الضريبة':'vat_rate','off-plan cap':'offplan_cap','سقف البيع على الخارطة':'offplan_cap','min cash':'min_cash','الحد الأدنى للنقد':'min_cash'};
+function _scenParse(txt){const ov={},bad=[];txt.split(/[,،]/).forEach(p=>{p=p.trim();if(!p)return;const m=p.match(/^(.+?)\s*(?:=|:|\s)\s*(-?[\d.]+)\s*%?$/);if(!m){bad.push(p);return;}const raw=m[1].trim(),lk=raw.toLowerCase(),k=(Object.prototype.hasOwnProperty.call(SCEN_ALIAS,lk)?SCEN_ALIAS[lk]:null)||(Object.prototype.hasOwnProperty.call(D,raw)&&!isUnsafeKey(raw)?raw:null);if(!k||isNaN(Number(m[2]))){bad.push(p);return;}ov[k]=Number(m[2]);});return {ov,bad};}
+function addScenario(){const name=document.getElementById('scName').value.trim(),txt=document.getElementById('scDef').value.trim();if(!name||!txt)return;const {ov,bad}=_scenParse(txt);if(bad.length||!Object.keys(ov).length){alert((lang==='ar'?'لم تُفهم: ':'Not understood: ')+(bad.join('، ')||txt)+(lang==='ar'?'\nأمثلة: سايبور 9.5، مدة الصندوق 30، حد العائد 12':'\nExamples: SAIBOR 9.5, fund period 30, hurdle 12'));return;}reforecastSettings.scenarios=reforecastSettings.scenarios||[];reforecastSettings.scenarios.push({name,ov});renderOps();}
 function opsScenarios(){
   const ov=reforecastSettings.assumptionOverrides,blF=(reforecastSettings.baseline&&reforecastSettings.baseline.fund)||D,rs=reforecastSettings.reasons||{},b=baselineMetrics();
   const lbl=k=>{const f=OPS_FIELDS.find(x=>x[0]===k);return f?(lang==='ar'?f[2]:f[1]):k;};
@@ -7684,7 +7701,7 @@ function opsScenarios(){
     <div class="ops-add"><select id="chgParam" class="ops-mini" style="width:auto"><option value="">${ot('param')}</option>${OPS_FIELDS.map(([k,en,ar])=>`<option value="${k}">${lang==='ar'?ar:en} (${blF[k]})</option>`).join('')}</select><input id="chgVal" type="number" class="ops-mini" placeholder="${ot('newVal')}"><input id="chgWhy" class="ops-mini" placeholder="${ot('why')}"><button class="act-btn act-btn-add" onclick="addChange()">${ot('apply')}</button></div></div></div>
   <div class="ops-card"><h3>${ot('scen')}</h3><table class="rfcs-tbl"><thead><tr><th>${ot('scenName')}</th><th>${ot('irr')}</th><th>${ot('mult')}</th><th>${ot('peakD')}</th><th>${ot('dist')}</th></tr></thead><tbody>
     <tr><td>${ot('baseline')}</td><td>${fP(b.irr)}</td><td>${b.eqMult.toFixed(2)}x</td><td>${M_(Math.max(0,...R.qLoanClose))}</td><td>${M_(sumA(R.qDividends))}</td></tr><tr class="tot"><td><b>${ot('current')}</b></td><td><b>${fP(R2.irr)}</b></td><td><b>${R2.eqMult.toFixed(2)}x</b></td><td><b>${M_(R2.peakDebt)}</b></td><td><b>${M_(R2.totalDiv)}</b></td></tr>${sc}</tbody></table>
-    <div class="ops-add" style="margin-top:12px"><input id="scName" class="ops-mini" placeholder="${ot('scenName')}"><input id="scDef" class="ops-mini" style="flex:1" placeholder="saibor=9.5, fund_period_months=30"><button class="act-btn act-btn-add" onclick="addScenario()">${ot('addScen')}</button></div><p class="ops-muted" style="font-size:.78rem">${ot('scenHint')}</p></div></div>`;
+    <div class="ops-add" style="margin-top:12px"><input id="scName" class="ops-mini" placeholder="${ot('scenName')}"><input id="scDef" class="ops-mini" style="flex:1" placeholder="${lang==='ar'?'مثال: سايبور 9.5، مدة الصندوق 30':'e.g. SAIBOR 9.5, fund period 30'}"><button class="act-btn act-btn-add" onclick="addScenario()">${ot('addScen')}</button></div><p class="ops-muted" style="font-size:.78rem">${ot('scenHint')}</p></div></div>`;
 }
 function draftCommentary(){
   const cut=R2._cutoffQ,nq=R2.nq,b=baselineMetrics(),ar=lang==='ar',costCats=opsCats().filter(c=>c.group==='cost');
@@ -9299,6 +9316,7 @@ function calcWith(overrides){
   const qLoanOpen=Array(nq).fill(0),qLoanClose=Array(nq).fill(0);
   const qInterest=Array(nq).fill(0),qRepay=Array(nq).fill(0);
   const gpCash=A.gp_commit_cash||0;
+  let hurdleAmt=0, hurdleProfit=0;
   let finalShortfall=0; // see calculate()
   const qEquity=Array(nq).fill(0);qEquity[0]=A.equity+gpCash;if((typeof _SKETCH!=='undefined'&&_SKETCH))_skPhase('equity',qEquity); // SKETCH hook
   const qLandCF=Array(nq).fill(0);qLandCF[0]=-tLand;
@@ -9454,7 +9472,7 @@ function calcWith(overrides){
       const totalReturn=cashBeforePerf+interimDiv;
       const years=A.fund_period_months/12;
       const hurdleAmount=totalEquity*(Math.pow(1+pct(A.hurdle_rate),years)-1);
-      const profit=totalReturn-totalEquity;
+      const profit=totalReturn-totalEquity; hurdleAmt=hurdleAmount; hurdleProfit=profit;
       if(isFund && profit>hurdleAmount) qPerfFee[qi]=(profit-hurdleAmount)*pct(A.perf_fee_pct);
       const cashAfterPerf=cashBeforePerf-qPerfFee[qi];
       finalShortfall=Math.max(0,-cashAfterPerf);
@@ -9550,7 +9568,7 @@ function calcWith(overrides){
 
   // Final safety: ensure IRR is always a bounded number
   const safeIRR=irrAnn;
-  return {finalShortfall,irr:safeIRR,eqMult,netProfit:grossProfit,roiUH,totalDiv,totalCost,tRev,grossProfit,profitMargin:totalCost?grossProfit/totalCost:0,avgDSCR,
+  return {finalShortfall,hurdleAmt,hurdleProfit,irr:safeIRR,eqMult,netProfit:grossProfit,roiUH,totalDiv,totalCost,tRev,grossProfit,profitMargin:totalCost?grossProfit/totalCost:0,avgDSCR,
     qNetOp,qNetInv,qNetFin,qCashClose,labels:Array.from({length:nq},(_,i)=>'Q'+(i+1)),nq};
 }
 
@@ -9572,26 +9590,14 @@ function calcBreakevenLandPrice(){
 }
 function calcMaxLandPrice(){
   if(!R) return 0;
-  const hurdle=pct(R.A.hurdle_rate);
-  const avgLP=R.avgLandPriceSqm||0;
-  let lo=0, hi=avgLP*5;
-  // Save original land prices
-  const origPrices=projects.map(p=>p.land_price_sqm);
-  // Binary search: find max land_price_sqm where IRR >= hurdle
-  for(let i=0;i<60;i++){
-    const mid=(lo+hi)/2;
-    // Temporarily set all projects to same land price for sensitivity
-    projects.forEach(p=>{p.land_price_sqm=mid;});
-    const res=calcWith({});
-    if(!res || isNaN(res.irr) || res.irr < hurdle){
-      hi=mid;
-    } else {
-      lo=mid;
-    }
-    if(hi-lo<0.5) break;
-  }
-  // Restore original land prices
-  projects.forEach((p,i)=>{p.land_price_sqm=origPrices[i];});
+  const hurdle=pct(R.A.hurdle_rate), orig=projects.map(p=>p.land_price_sqm);
+  const ok=lp=>{projects.forEach(p=>{p.land_price_sqm=lp;});const r=calcWith({});return !!r&&isFinite(r.irr)&&r.irr>=hurdle;};
+  let lo=0, hi=Math.max(100,(R.avgLandPriceSqm||0)*2); // 2026-12-05f: bracket doubles until it fails (was capped at 5× the current price, so a price of 0 gave 0)
+  try{
+    if(!ok(0)) return 0;
+    for(let k=0;k<12&&ok(hi);k++){lo=hi;hi*=2;}
+    for(let i=0;i<60&&hi-lo>=0.5;i++){const mid=(lo+hi)/2; if(ok(mid)) lo=mid; else hi=mid;}
+  } finally { projects.forEach((p,i)=>{p.land_price_sqm=orig[i];}); }
   return Math.floor(lo);
 }
 
@@ -9722,7 +9728,7 @@ function onSensSlider(){
     if(del){
       const diff=val-baseVal;
       const sign=diff>=0?'+':'';
-      del.textContent=sign+fmt(diff)+' vs base';
+      del.textContent=sign+fmt(diff)+(lang==='ar'?' مقابل الأساس':' vs base');
       del.className='sd '+(diff>=0?'pos':'neg');
     }
   }
@@ -9884,11 +9890,11 @@ const AR_EXACT={
  'Current Password (required)':'كلمة المرور الحالية (مطلوبة)','Recovery Email':'بريد الاستعادة','New Password (leave blank to keep current)':'كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)',
  'Save Changes':'حفظ التغييرات','Account':'الحساب','Logout':'تسجيل الخروج','Excel':'إكسل',
  'SHARED VIEW':'عرض مشارك','You are viewing shared projects':'أنت تعرض مشاريع مشاركة','Exit Shared View':'الخروج من العرض المشارك',
- 'Reforecast':'إعادة التوقع','Exit Reforecast':'الخروج من إعادة التوقع','Classic look':'المظهر الكلاسيكي','Gulf look':'مظهر الخليج','Done':'تم','Payments':'المدفوعات','Built for':'صُممت لـ','Real Estate Fund Managers':'مديري الصناديق العقارية',
+ 'Reforecast':'إعادة التوقع','Exit Reforecast':'الخروج من إعادة التوقع','Classic look':'المظهر الكلاسيكي','Gulf look':'مظهر الخليج','Done':'تم','Payments':'المدفوعات','Built for':'صُممت لـ','in the Kingdom of Saudi Arabia':'في المملكة العربية السعودية','Real Estate Fund Managers':'مديري الصناديق العقارية',
  'in the Kingdom of Saudi Arabia · All calculations are estimates for planning purposes only':'في المملكة العربية السعودية · جميع الحسابات تقديرية لأغراض التخطيط فقط',
  'RE Fund Financial Study':'الدراسة المالية للصندوق العقاري','Saved versions':'النسخ المحفوظة',
  'your@email.com':'your@email.com','Enter your password':'أدخل كلمة المرور','Confirm your password':'أعد إدخال كلمة المرور',
- 'Enter your registered email':'أدخل بريدك المسجّل','Enter new password (min 6 chars)':'أدخل كلمة مرور جديدة (6 أحرف على الأقل)',
+ 'Enter your registered email':'أدخل بريدك المسجّل','Enter new password (min 8 chars)':'أدخل كلمة مرور جديدة (8 أحرف على الأقل)',
  'Confirm new password':'أعد إدخال كلمة المرور الجديدة','Enter current password':'أدخل كلمة المرور الحالية','New password (optional)':'كلمة مرور جديدة (اختياري)',
  'Live link — recipient adds it to their account and sees your updates automatically':'رابط مباشر — يضيفه المستلم إلى حسابه ويرى تحديثاتك تلقائياً','Stop live sharing':'إيقاف المشاركة المباشرة',
  'IRR':'العائد الداخلي','Guest':'زائر','Baseline':'خط الأساس','Forecast':'التوقع','Total':'المجموع'
